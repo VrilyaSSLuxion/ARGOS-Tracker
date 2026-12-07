@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARGOS-Tracker</title>
+<meta name="description" content="ARGOS-Tracker – Frühwarnsystem für öffentliche Investitions-Signale (Windows).">
+<link rel="icon" href="favicon.ico">
+<style>
+:root{--bg:#0b0710;--card:#160f1f;--line:#3a2a4d;--gold:#e8b84a;--violet:#9b4dff;--text:#f1ecf6;--muted:#b4a8c4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+a{color:var(--gold)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 16px 60px}
+header{text-align:center}
+header img{width:150px;height:150px}
+h1{margin:10px 0 2px;color:var(--gold);font-size:2.2rem;letter-spacing:.04em}
+.mean{color:var(--muted);margin:0 0 14px}
+.lead{max-width:720px;margin:0 auto 22px;font-size:1.08rem}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:8px}
+.btn{display:inline-block;padding:10px 18px;border-radius:9px;border:1px solid var(--gold);color:var(--gold);text-decoration:none;font-weight:700}
+.btn.main{background:var(--gold);color:#1a1205}
+.btn.v{border-color:var(--violet);color:#cfa8ff}
+.lang{position:absolute;top:14px;right:16px}
+.lang button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 10px;cursor:pointer}
+h2{color:var(--gold);font-size:1.25rem;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:38px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card b{color:var(--gold)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.shots figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shots img{width:100%;display:block}
+.shots figcaption{padding:8px 12px;color:var(--muted);font-size:.9rem}
+.bar img{width:100%;border:1px solid var(--line);border-radius:8px;display:block;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td,th{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--card);color:var(--gold)}
+.tbl{overflow-x:auto}
+.note{background:#1d1426;border-left:3px solid var(--violet);padding:10px 14px;border-radius:6px;color:var(--muted)}
+footer{margin-top:40px;text-align:center;color:var(--muted);font-size:.9rem}
+[data-en]{display:none}
+html[lang=en] [data-de]{display:none}
+html[lang=en] [data-en]{display:revert}
+</style>
+</head>
+<body>
+<div class="lang"><button id="lg" type="button">EN</button></div>
+<div class="wrap">
+<header>
+  <img src="img/argos_logo.svg" alt="ARGOS-Tracker-Logo">
+  <h1>ARGOS-Tracker</h1>
+  <p class="mean">Augur · Radar · Gold · Omen · Signal</p>
+  <p class="lead" data-de>Frühwarnsystem für öffentliche Investitions-Signale: Der Tracker prüft alle paar Minuten Pflichtmeldungen und Nachrichten zu deiner Watchlist und meldet sich, <b>bevor</b> die großen Medien berichten.</p>
+  <p class="lead" data-en>Early-warning system for public investment signals: the tracker checks filings and news for your watchlist every few minutes and alerts you <b>before</b> the big media report.</p>
+  <div class="btns">
+    <a class="btn main" href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/latest"><span data-de>⬇ Setup.exe herunterladen (Windows)</span><span data-en>⬇ Download Setup.exe (Windows)</span></a>
+    <a class="btn" href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker"><span data-de>Quellcode auf GitHub</span><span data-en>Source on GitHub</span></a>
+    <a class="btn v" href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker/blob/main/CHAT-ZUSAMMENFASSUNG.md"><span data-de>Wie es gebaut wurde</span><span data-en>How it was built</span></a>
+    <a class="btn v" href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker/blob/main/GEPLANT.md"><span data-de>Geplant</span><span data-en>Roadmap</span></a>
+  </div>
+</header>
+
+<h2 data-de>Die Geschichte dahinter</h2><h2 data-en>The story behind it</h2>
+<p data-de>Am <b>10.11.2026 um 19:51</b> meldete Singulus Technologies per Ad-hoc-Mitteilung einen Auftrag von SpaceX. Am nächsten Tag hatte sich die Aktie verdoppelt – die Nachrichten berichteten erst Stunden später. Der ARGOS-Tracker soll genau solche Meldungen früh finden.</p>
+<p data-en>On <b>10 Nov 2026 at 19:51</b> Singulus Technologies announced an order from SpaceX in an ad-hoc notice. The next day the share price had doubled – the news reported hours later. ARGOS-Tracker is built to catch such notices early.</p>
+
+<h2 data-de>Was er kann</h2><h2 data-en>Features</h2>
+<div class="grid">
+  <div class="card" data-de><b>Quellen</b><br>SEC-Pflichtmeldungen (8-K, Form 4 …), deutsche Ad-hoc-Meldungen, Google News u. a. – zu einer eigenen Watchlist.</div>
+  <div class="card" data-en><b>Sources</b><br>SEC filings (8-K, Form 4 …), German ad-hoc notices, Google News and more – for your own watchlist.</div>
+  <div class="card" data-de><b>Alarm</b><br>Wählbarer Ton, Leiste über der Taskleiste, Symbol neben der Uhr, optional Telegram, ntfy oder E-Mail aufs Handy.</div>
+  <div class="card" data-en><b>Alerts</b><br>Selectable sound, bar above the taskbar, tray icon, optional Telegram, ntfy or e-mail to your phone.</div>
+  <div class="card" data-de><b>Einfach erklärt</b><br>Aktie, Kürzel, ISIN, Börsen, wo kaufen, Chart auf TradingView und was die Meldungsart bedeutet.</div>
+  <div class="card" data-en><b>Explained simply</b><br>Share, ticker, ISIN, exchanges, where to buy, TradingView chart and what the filing type means.</div>
+  <div class="card" data-de><b>Genau prüfen</b><br>Wirklich neu oder alte Geschichte? Folgeartikel lösen keinen zweiten Alarm aus.</div>
+  <div class="card" data-en><b>Check closely</b><br>Really new or an old story? Follow-up articles don't trigger a second alarm.</div>
+</div>
+
+<h2 data-de>Vorschau</h2><h2 data-en>Preview</h2>
+<div class="bar"><img src="img/leiste.png" alt="Leiste"><img src="img/leiste-mini.png" alt="Leiste eingeklappt"></div>
+<div class="shots">
+  <figure><img src="img/hinweise.png" alt="Hinweise" loading="lazy"><figcaption data-de>Hinweise mit Aktien-Kasten</figcaption><figcaption data-en>Hits with share box</figcaption></figure>
+  <figure><img src="img/einstellungen.png" alt="Einstellungen" loading="lazy"><figcaption data-de>Einstellungen</figcaption><figcaption data-en>Settings</figcaption></figure>
+  <figure><img src="img/geplant.png" alt="Geplant" loading="lazy"><figcaption data-de>Geplant (sortierbar)</figcaption><figcaption data-en>Planned (sortable)</figcaption></figure>
+  <figure><img src="img/aehnliche.png" alt="Ähnliche Programme" loading="lazy"><figcaption data-de>Ähnliche Programme</figcaption><figcaption data-en>Similar programs</figcaption></figure>
+  <figure><img src="img/aenderungen.png" alt="Änderungen" loading="lazy"><figcaption data-de>Änderungen je Version</figcaption><figcaption data-en>Changes per version</figcaption></figure>
+  <figure><img src="img/ueber.png" alt="Über" loading="lazy"><figcaption data-de>Über ARGOS-Tracker</figcaption><figcaption data-en>About ARGOS-Tracker</figcaption></figure>
+</div>
+
+<h2 data-de>Versionen</h2><h2 data-en>Versions</h2>
+<div class="tbl"><table>
+<tr><th>Version</th><th data-de>Datum</th><th data-en>Date</th><th>Download</th><th data-de>Wichtigste Änderungen</th><th data-en>Main changes</th></tr>
+<tr><td><b>v13</b></td><td>21.11.2026</td><td><a href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v13">Setup.exe</a></td><td data-de>Leiste mit Fund-/Veröffentlichungszeit, 🔍 Prüfen, ✕; Aktien-Kasten mit TradingView; Sortieren</td><td data-en>Bar with found/published time, 🔍 check, ✕; share box with TradingView; sorting</td></tr>
+<tr><td>v12</td><td>20.11.2026</td><td><a href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v12">Setup.exe</a></td><td data-de>Eingeklappte Leiste wie Vault, pulsierende Ampel-Punkte</td><td data-en>Collapsed bar like the Vault, pulsing status dots</td></tr>
+<tr><td>v11</td><td>20.11.2026</td><td><a href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v11">Setup.exe</a></td><td data-de>Einstellungen wie ABEM Vault, Assistent, Archiv, Set-Files, Englisch komplett</td><td data-en>Settings like ABEM Vault, wizard, archive, set files, full English</td></tr>
+<tr><td>v10</td><td>19.11.2026</td><td><a href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v10">Setup.exe</a></td><td data-de>Englisch, Zeitfilter, Leisten-Stile</td><td data-en>English, time filter, bar styles</td></tr>
+<tr><td>v9</td><td>19.11.2026</td><td><a href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v9">Setup.exe</a></td><td data-de>Leiste über der Windows-Taskleiste</td><td data-en>Bar above the Windows taskbar</td></tr>
+<tr><td>v8</td><td>19.11.2026</td><td><a href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v8">Setup.exe</a></td><td data-de>Alarme mit eigenen Tönen, Seite „Über“</td><td data-en>Alarms with own sounds, “About” page</td></tr>
+<tr><td>v7</td><td>18.11.2026</td><td><a href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v7">Setup.exe</a></td><td data-de>Logo, Titelleisten-Knöpfe</td><td data-en>Logo, title-bar buttons</td></tr>
+<tr><td>v6</td><td>18.11.2026</td><td><a href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v6">Setup.exe</a></td><td data-de>Erstes Windows-Programm mit Setup.exe</td><td data-en>First Windows program with Setup.exe</td></tr>
+<tr><td>v1–v5</td><td>18.11.2026</td><td>–</td><td data-de>Vorstufen im Browser: Quellen, Alarme, Design, Name und Logo</td><td data-en>Browser prototypes: sources, alerts, design, name and logo</td></tr>
+</table></div>
+
+<h2 data-de>Installieren</h2><h2 data-en>Install</h2>
+<p data-de>Setup.exe herunterladen und doppelklicken. Warnt Windows („Der Computer wurde durch Windows geschützt“), weil das Programm nicht signiert ist: <b>Weitere Informationen → Trotzdem ausführen</b>.</p>
+<p data-en>Download Setup.exe and double-click it. If Windows SmartScreen warns (the program is not signed): <b>More info → Run anyway</b>.</p>
+<p class="note" data-de>Nur öffentliche Daten. Keine Anlageberatung. Einstellungen und Zugangsdaten bleiben auf deinem PC.</p>
+<p class="note" data-en>Public data only. Not investment advice. Settings and credentials stay on your PC.</p>
+
+<footer><a href="https://vrilyassluxion.github.io/">vrilyassluxion.github.io</a> · <span data-de>Gebaut mit Claude Code</span><span data-en>Built with Claude Code</span></footer>
+</div>
+<script>
+(function(){var b=document.getElementById("lg");function set(l){document.documentElement.lang=l;b.textContent=l==="de"?"EN":"DE";try{localStorage.setItem("argos_lang",l)}catch(e){}}
+var s=null;try{s=localStorage.getItem("argos_lang")}catch(e){}set(s||((navigator.language||"de").slice(0,2)==="de"?"de":"en"));b.onclick=function(){set(document.documentElement.lang==="de"?"en":"de")}})();
+</script>
+</body>
+</html>

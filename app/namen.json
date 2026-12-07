@@ -1,0 +1,315 @@
+{
+  "gewaehlt": "ARGOS",
+  "hinweis": "Name aus lateinischen und englischen Wörtern; die Anfangsbuchstaben ergeben das Kürzel – wie bei der ABEM Vault (Aeternum Blackbox Echo Mnemos Vault).",
+  "kuerzel_namen": [
+    {
+      "name": "ARGOS-Tracker",
+      "gewaehlt": true,
+      "woerter": [
+        [
+          "Augur",
+          "Latein",
+          "Vorzeichendeuter, Seher"
+        ],
+        [
+          "Radar",
+          "Englisch",
+          "Radar, Ortung"
+        ],
+        [
+          "Gold",
+          "Englisch",
+          "Gold"
+        ],
+        [
+          "Omen",
+          "Latein",
+          "Vorzeichen"
+        ],
+        [
+          "Signal",
+          "Englisch",
+          "Signal, Zeichen"
+        ]
+      ],
+      "bedeutung": "Argos ist auch der hundertäugige Wächter aus der griechischen Sage, der nie alle Augen gleichzeitig schließt.",
+      "woerter_en": [
+        [
+          "Augur",
+          "Latin",
+          "interpreter of omens, seer"
+        ],
+        [
+          "Radar",
+          "English",
+          "radar, detection"
+        ],
+        [
+          "Gold",
+          "English",
+          "gold"
+        ],
+        [
+          "Omen",
+          "Latin",
+          "omen, sign"
+        ],
+        [
+          "Signal",
+          "English",
+          "signal, sign"
+        ]
+      ],
+      "bedeutung_en": "Argos is also the hundred-eyed guardian from Greek legend who never closes all his eyes at the same time."
+    },
+    {
+      "name": "AURA-Tracker",
+      "woerter": [
+        [
+          "Aurum",
+          "Latein",
+          "Gold"
+        ],
+        [
+          "Umbra",
+          "Latein",
+          "Schatten"
+        ],
+        [
+          "Radar",
+          "Englisch",
+          "Radar"
+        ],
+        [
+          "Alert",
+          "Englisch",
+          "Alarm"
+        ]
+      ],
+      "bedeutung": "Der goldene Schatten-Radar, der Alarm gibt.",
+      "woerter_en": [
+        [
+          "Aurum",
+          "Latin",
+          "gold"
+        ],
+        [
+          "Umbra",
+          "Latin",
+          "shadow"
+        ],
+        [
+          "Radar",
+          "English",
+          "radar"
+        ],
+        [
+          "Alert",
+          "English",
+          "alarm"
+        ]
+      ],
+      "bedeutung_en": "The golden shadow radar that raises the alarm."
+    },
+    {
+      "name": "NOVA-Tracker",
+      "woerter": [
+        [
+          "Nuntius",
+          "Latein",
+          "Bote"
+        ],
+        [
+          "Oculus",
+          "Latein",
+          "Auge"
+        ],
+        [
+          "Vigil",
+          "Latein",
+          "Wächter"
+        ],
+        [
+          "Alert",
+          "Englisch",
+          "Alarm"
+        ]
+      ],
+      "bedeutung": "Nova = neuer Stern, der plötzlich aufleuchtet.",
+      "woerter_en": [
+        [
+          "Nuntius",
+          "Latin",
+          "messenger"
+        ],
+        [
+          "Oculus",
+          "Latin",
+          "eye"
+        ],
+        [
+          "Vigil",
+          "Latin",
+          "guardian"
+        ],
+        [
+          "Alert",
+          "English",
+          "alarm"
+        ]
+      ],
+      "bedeutung_en": "Nova = new star that suddenly lights up."
+    },
+    {
+      "name": "PRISM-Tracker",
+      "woerter": [
+        [
+          "Praesagium",
+          "Latein",
+          "Vorahnung"
+        ],
+        [
+          "Radar",
+          "Englisch",
+          "Radar"
+        ],
+        [
+          "Insider",
+          "Englisch",
+          "Eingeweihter"
+        ],
+        [
+          "Signal",
+          "Englisch",
+          "Signal"
+        ],
+        [
+          "Monitor",
+          "Englisch/Latein",
+          "Überwacher, Mahner"
+        ]
+      ],
+      "bedeutung": "Ein Prisma zerlegt Licht – hier: Nachrichten in Signale.",
+      "woerter_en": [
+        [
+          "Praesagium",
+          "Latin",
+          "premonition"
+        ],
+        [
+          "Radar",
+          "English",
+          "radar"
+        ],
+        [
+          "Insider",
+          "English",
+          "insider"
+        ],
+        [
+          "Signal",
+          "English",
+          "signal"
+        ],
+        [
+          "Monitor",
+          "English/Latin",
+          "overseer, admonisher"
+        ]
+      ],
+      "bedeutung_en": "A prism splits light – here: news into signals."
+    },
+    {
+      "name": "VISOR-Tracker",
+      "woerter": [
+        [
+          "Vigil",
+          "Latein",
+          "Wächter"
+        ],
+        [
+          "Insider",
+          "Englisch",
+          "Eingeweihter"
+        ],
+        [
+          "Signum",
+          "Latein",
+          "Zeichen"
+        ],
+        [
+          "Oculus",
+          "Latein",
+          "Auge"
+        ],
+        [
+          "Radar",
+          "Englisch",
+          "Radar"
+        ]
+      ],
+      "bedeutung": "Visor = Visier, durch das man das Ziel anvisiert.",
+      "woerter_en": [
+        [
+          "Vigil",
+          "Latin",
+          "guardian"
+        ],
+        [
+          "Insider",
+          "English",
+          "insider"
+        ],
+        [
+          "Signum",
+          "Latin",
+          "sign"
+        ],
+        [
+          "Oculus",
+          "Latin",
+          "eye"
+        ],
+        [
+          "Radar",
+          "English",
+          "radar"
+        ]
+      ],
+      "bedeutung_en": "Visor = sight through which you aim at the target."
+    }
+  ],
+  "lateinische_namen": [
+    {
+      "name": "Augur Aurum",
+      "uebersetzung": "Goldener Vorzeichendeuter",
+      "uebersetzung_en": "Golden interpreter of omens"
+    },
+    {
+      "name": "Praescientia Vigil",
+      "uebersetzung": "Wächter des Vorherwissens",
+      "uebersetzung_en": "Guardian of foreknowledge"
+    },
+    {
+      "name": "Specula Aurea",
+      "uebersetzung": "Goldener Wachturm",
+      "uebersetzung_en": "Golden watchtower"
+    },
+    {
+      "name": "Oraculum Nexus",
+      "uebersetzung": "Orakel-Knotenpunkt (oraculum = Orakel, Weissagung; nexus = Verbindung, Knoten)",
+      "uebersetzung_en": "Oracle hub (oraculum = oracle, prophecy; nexus = connection, knot)"
+    },
+    {
+      "name": "Argus Praemonitor",
+      "uebersetzung": "Der hundertäugige Vorwarner",
+      "uebersetzung_en": "The hundred-eyed early warner"
+    },
+    {
+      "name": "Signum Primum",
+      "uebersetzung": "Das erste Zeichen",
+      "uebersetzung_en": "The first sign"
+    }
+  ],
+  "hinweis_en": "Name made of Latin and English words; the initial letters form the acronym – like ABEM Vault (Aeternum Blackbox Echo Mnemos Vault)."
+}

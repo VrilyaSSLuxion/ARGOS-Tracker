@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>ARGOS-Leiste</title>
+<style>
+/* Maße und Farben aus der ABEM Vault v13 (bar.css / ui.css) */
+:root{--bg:#16161b;--gold:#d4a017;--gold2:#f5cf6a;--violet:#84329B;--text:#e8e6e3;--muted:#9a9aa5;--ok:#3fbf6f;--bad:#ff4d4f;--warn:#f0a030;
+  --tf:14px;--bf:14px;--bh:40px;--bw:82px;--rad:14px;--mx:0px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;color:var(--text);font:var(--tf)/1.25 "Segoe UI",system-ui,Arial,sans-serif;overflow:hidden;user-select:none}
+body{padding:0 var(--mx);background:transparent}
+.bar{height:100%;display:flex;align-items:stretch;border:2px solid var(--gold);border-radius:var(--rad);background:rgba(22,22,27,var(--alpha,1));padding:0 4px;position:relative}
+/* automatisch ausgeblendet: nur dünne Goldlinie */
+body.line .bar>*{display:none!important}body.line .bar{border-width:2px 0 0 0;border-radius:0;background:rgba(212,160,23,.35)}
+.ver{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:8px;line-height:8px;color:#77777f;pointer-events:none}
+/* Pulsieren je Punkt abschaltbar (Leiste → Punkte pulsieren) */
+body.np-status #dot, body.np-sources #amp{animation:none}
+.blk.off,.blk.off+.sep{display:none!important}
+body.st-voll .bar{border-left:0;border-right:0;border-bottom:0;border-radius:0}
+.blk{display:flex;align-items:center;gap:10px;padding:0 14px;min-width:0}
+.grow{flex:1;min-width:0}
+/* Trennstriche: Vault = goldener Strich, der nach oben und unten ausläuft; gerade = gleichmäßig */
+.sep{width:1px;margin:10px 0;background:linear-gradient(#d4a01700,var(--gold),#d4a01700);flex:0 0 auto}
+body.sep-gerade .sep{background:#3a3320;margin:8px 0}
+.two{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+.sub{color:var(--muted);font-size:calc(var(--tf) - 2px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big{font-weight:700;font-size:var(--tf);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Logo-Block: Radar so groß wie das Logo */
+.brand{cursor:pointer;gap:9px;padding:0 12px 0 8px}
+.brand img,#radar{height:calc(100vh - 14px);max-height:78px;width:auto;aspect-ratio:1;flex:none}
+.nm{color:var(--gold);font-weight:700;font-size:19px;letter-spacing:2px;line-height:1.1;text-align:center;white-space:nowrap}
+.nmlong .t1{color:var(--gold);font-weight:800;font-size:calc(var(--tf) + 1px)}
+body.brand-lang .nm{display:none} body:not(.brand-lang) .nmlong{display:none}
+#radar .sw{transform-origin:20px 20px;animation:spin 3s linear infinite}
+/* Radar-Punkt: leuchtet auf, wenn der Strahl vorbeikommt (wie ein echtes Radar) */
+#radar .blip{animation:blip 3s linear infinite}
+@keyframes blip{0%,30%{opacity:.15}38%{opacity:1}75%,100%{opacity:.15}}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Status mit pulsierendem Punkt wie „claude.ai verbunden“ in der Vault */
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--ok);color:var(--ok);animation:dotpuls 1.6s ease-out infinite}
+.dot.bad{background:var(--bad);color:var(--bad)} .dot.warn{background:var(--warn);color:var(--warn)}
+@keyframes dotpuls{0%{box-shadow:0 0 0 0 currentColor;opacity:1}70%{box-shadow:0 0 0 6px transparent;opacity:.75}100%{box-shadow:0 0 0 0 transparent;opacity:1}}
+.hit{cursor:pointer;gap:8px}.hit .two{flex:1 1 auto;min-width:180px}.hit .chip,.hit .hb{flex:none}.hit:hover .big{color:var(--gold2)}
+.hmini{display:none;font-weight:400;color:var(--muted);margin-right:6px}
+body.mini .hmini{display:inline}
+.hb{flex:none;background:#2a2a32;color:#fff;border:1.5px solid #6a6a74;border-radius:6px;height:24px;padding:0 8px;font-size:calc(var(--tf) - 2px);cursor:pointer;font-family:inherit;white-space:nowrap}
+.hb:hover{border-color:var(--gold);color:var(--gold2)}
+body.mini .hb{height:20px;padding:0 6px;font-size:12px}
+body.mini .hb span{display:none}
+.chip.vd.alt{border-color:#c98a1b;color:#f0d9a0;background:#2a2110}.chip.vd.neu{border-color:var(--ok);color:#bfe8cd;background:#12261a}
+.hide{display:none!important}
+.chip{border:1px solid #6b5418;background:rgba(212,160,23,.12);color:var(--gold2);border-radius:5px;padding:1px 7px;font-size:calc(var(--tf) - 2px);font-weight:700;font-family:Consolas,monospace;white-space:nowrap}
+/* Knöpfe – Vault-Stil (Standard): dunkelgrau, grauer Rand, weißes Symbol und weiße Schrift, ⓘ oben rechts */
+.btns{display:flex;align-items:center;gap:6px;padding:0 6px 0 12px}
+.kb{position:relative;min-width:var(--bw);height:calc(100vh - 24px);max-height:66px;min-height:22px;border:1.5px solid #6a6a74;border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;font-size:var(--bf);line-height:1.1;color:#ddd;background:#18181d;cursor:pointer;padding:0 8px;white-space:nowrap}
+.kb svg{width:min(21px,calc((100vh - 24px) * .42));height:min(21px,calc((100vh - 24px) * .42));stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.kb:hover{border-color:var(--gold);color:var(--gold)}
+.kb.on{border-color:#16161b;color:#16161b;background:var(--warn);font-weight:700;box-shadow:0 0 0 2px var(--warn)}
+.kb.red{border-color:var(--bad);color:#fff;background:#5a1417;box-shadow:0 0 10px #ff4d4f99}
+/* ⓘ innerhalb des Knopfrands (der Rand bleibt rundum sichtbar, wie in der Vault) */
+.kb .i{position:absolute;top:3px;right:3px;width:13px;height:13px;border:1.2px solid var(--gold);border-radius:50%;background:transparent;color:var(--gold);font:italic 700 9px Georgia,serif;display:flex;align-items:center;justify-content:center;line-height:1}
+body.noinfo .kb .i{display:none}
+/* Knöpfe – Gold-Stil (wie bis v10) */
+body.btn-gold .kb{border-color:var(--gold);color:var(--gold);background:#09090c;border-radius:6px}
+/* Würfel: Breite = Höhe */
+body.cube .kb{width:calc(100vh - 24px);max-width:66px;min-width:0;padding:0 2px}
+/* einzeilig (unter 62 px) */
+body.one .sub, body.one .kb span:not(.i){display:none}
+body.one .nm{font-size:15px}
+/* Mini-Leiste (eingeklappt) – Maße 1:1 aus der Vault v13 (bar.css „.mini“): Schrift 13 px, Logo 20 px,
+   Name in einer Zeile, Trennstriche 1 px dunkelgold, Symbol-Knöpfe 30×20 px; alle Knöpfe bleiben da */
+body.mini{--tf:13px}
+body.mini .sub, body.mini #bCollapse{display:none!important}
+body.mini .blk{padding:0 10px}
+body.mini .brand{gap:6px;padding:0 10px 0 6px}
+body.mini .brand img,body.mini #radar{height:20px;max-height:20px;width:20px}
+body.mini .nm{display:none}
+body.mini .nmmini{display:inline!important;color:var(--gold);font-weight:700;font-size:13px;letter-spacing:1px;white-space:nowrap}
+body.mini .nmlong{display:none!important}
+body.mini .sep{width:1px;margin:4px 2px;background:#5a4a20}
+body.mini .btns{gap:5px;padding:0 4px 0 10px}
+body.mini .kb{width:30px;min-width:0;height:20px;min-height:0;padding:0;border-radius:6px;border:1.5px solid #6a6a74}
+body.mini .kb svg{width:14px;height:14px}
+body.mini .kb .i{display:none}
+body.mini #bExpand{border-color:var(--gold);color:var(--gold)}
+.nmmini{display:none}
+body:not(.mini) .miniOnly{display:none!important}
+.hide{display:none!important}
+</style>
+</head>
+<body class="sep-vault">
+<div class="bar" id="bar">
+  <div class="blk brand b-brand" title="ARGOS-Tracker – Programm öffnen" onclick="openMain('hits')">
+    <svg id="radar" viewBox="0 0 40 40">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4a017" stop-opacity="0"/><stop offset="1" stop-color="#d4a017" stop-opacity=".6"/></linearGradient></defs>
+      <circle cx="20" cy="20" r="18" fill="none" stroke="#d4a017" stroke-width="2.2"/>
+      <circle cx="20" cy="20" r="11.5" fill="none" stroke="#9b4dff" stroke-width="1.6"/>
+      <circle cx="20" cy="20" r="5" fill="none" stroke="#d4a017" stroke-width="1.2" opacity=".7"/>
+      <g class="sw"><path d="M20 20 L20 2.5 A17.5 17.5 0 0 1 32.4 7.6 Z" fill="url(#g)"/><path d="M20 20 L32.4 7.6" stroke="#f5cf6a" stroke-width="2.2" stroke-linecap="round"/></g>
+      <circle class="blip" cx="29" cy="25" r="2.6" fill="#c18bff"/>
+      <circle cx="20" cy="20" r="2" fill="#d4a017"/>
+    </svg>
+    <img src="/logo.svg" alt="">
+    <div class="nm">ARGOS<br>TRACKER</div>
+    <span class="nmmini">ARGOS-TRACKER</span>
+    <div class="two nmlong"><span class="t1">ARGOS-Tracker</span><span class="sub">Augur · Radar · Gold · Omen · Signal</span></div>
+  </div>
+  <div class="sep"></div>
+  <div class="blk b-status">
+    <span class="dot" id="dot"></span>
+    <div class="two"><span class="big" id="status">…</span><span class="sub" id="times"></span></div>
+  </div>
+  <div class="sep"></div>
+  <div class="blk b-sources" data-tip="Zuletzt geprüft: wann zuletzt alle Quellen abgefragt wurden. Darunter die Ampel: grün = alle Quellen in Ordnung, gelb = einzelne gestört, rot = viele gestört.">
+    <span class="dot amp" id="amp"></span>
+    <div class="two"><span class="big" id="lastChk">Zuletzt geprüft –</span><span class="sub" id="srcOk">Quellen –</span></div>
+  </div>
+  <div class="sep"></div>
+  <div class="blk grow hit b-hit" title="Neuester Hinweis – Klick öffnet die Liste" onclick="openMain('hits')">
+    <div class="two" style="min-width:0">
+      <span class="big"><span class="hmini" id="hitMini"></span><span id="hitTitle">Noch kein Hinweis</span></span>
+      <span class="sub" id="hitMeta">Neue Meldungen erscheinen hier.</span>
+    </div>
+    <span class="chip hide" id="hitChip" title=""></span>
+    <span class="chip vd hide" id="hitVerdict" title=""></span>
+    <button class="hb hide" id="hDeep" title="Genau prüfen: sucht in Google News, wann dieselbe Geschichte zuerst erschienen ist – so siehst du, ob die Meldung wirklich neu ist.">🔍 <span>Prüfen</span></button>
+    <button class="hb hide" id="hHide" title="Diesen Hinweis aus der Leiste nehmen. Im Programm unter „Hinweise“ bleibt er erhalten.">✕</button>
+  </div>
+  <div class="sep"></div>
+  <div class="btns blk b-buttons" style="padding:0 6px 0 12px">
+    <button class="kb full" id="bCheck" title="Jetzt alle Quellen prüfen"><span class="i">i</span><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span class="t">Prüfen</span></button>
+    <button class="kb full" id="bPause" title="Automatische Prüfung pausieren / fortsetzen"><span class="i">i</span><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><span class="t">Pause</span></button>
+    <button class="kb" id="bStop" title="Laufenden Alarm stoppen"><span class="i">i</span><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M3 3l18 18"/></svg><span class="t">Alarm aus</span></button>
+    <button class="kb full" id="bOpen" title="Programm öffnen"><span class="i">i</span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg><span class="t">Öffnen</span></button>
+    <button class="kb full" id="bSet" title="Einstellungen der Leiste"><span class="i">i</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span class="t">Leiste</span></button>
+    <button class="kb full" id="bCollapse" title="Einklappen (Mini-Leiste oder ganz ausblenden – einstellbar unter Leiste → Beim Einklappen)"><span class="i">i</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span class="t">Einklappen</span></button>
+    <button class="kb miniOnly" id="bExpand" title="Leiste wieder ausklappen"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span class="t">Ausklappen</span></button>
+    <span class="ver hide" id="ver"></span>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const api=async(p,b)=>{const r=await fetch(p,b===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});return r.json()};
+const call=(fn,...a)=>window.pywebview&&window.pywebview.api?window.pywebview.api[fn](...a):null;
+function openMain(tab){call("open_main",tab)}
+const td=s=>{if(!s)return"–";const d=new Date(s);return isNaN(d)?s:d.toLocaleString("de-DE",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})};
+let HIT=null;
+const t=s=>{if(!s)return"–";const d=new Date(s);return isNaN(d)?s:d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})};
+const HEIGHTS={klein:44,normal:64,gross:92};
+let paused=false, EN=false;
+const L=(de,en)=>EN?en:de;
+const P=new URLSearchParams(location.search);   // nur für Vorschaubilder: ?btn=gold&sep=gerade&brand=lang
+function layout(b){
+  if(P.get("mini")) b.collapsed=true;   // nur für Vorschaubilder
+  const h=b.collapsed?28:(b.height==="eigen"?Number(b.custom_height||62):(HEIGHTS[b.height]||62));
+  const r=document.documentElement.style;
+  r.setProperty("--tf",(b.text_font||14)+"px");
+  const cube=b.button_shape==="wuerfel";
+  r.setProperty("--bf",(cube?Math.min(b.button_font||14,Math.round((h-24)*0.24)):(b.button_font||14))+"px");
+  r.setProperty("--rad",b.style==="voll"?"0px":"14px");
+  r.setProperty("--mx",b.style==="rand"?(b.margin??15)+"px":"0px");
+  const btn=P.get("btn")||b.button_style||"vault", sep=P.get("sep")||b.separator_style||"vault", brand=P.get("brand")||b.brand_style||"vault";
+  r.setProperty("--alpha",String(1-Math.min(80,Number(b.transparency||0))/100));
+  const B=b.blocks||{};
+  for(const k of ["brand","status","sources","hit","buttons"]) document.querySelector(".b-"+k).classList.toggle("off",B[k]===false);
+  document.getElementById("ver").classList.toggle("hide",!b.show_version);
+  document.body.className=[window.innerHeight<=8?"line":"","st-"+(b.style||"vollrund"),h<62?"one":"",b.collapsed?"mini one":"",cube&&!b.collapsed?"cube":"",
+    "btn-"+btn,"sep-"+sep,"brand-"+brand, INFO===false?"noinfo":"", b.pulse_status===false?"np-status":"", b.pulse_sources===false?"np-sources":""].join(" ");
+}
+let INFO=true, BRAND_TIP="";
+async function refresh(){
+  try{
+    const st=await api("/api/state"), s=st.config.settings, S=st.status, b=s.bar||{};
+    EN=s.language==="en"; const im=s.info_mode||"alle"; INFO=P.get("info")==="0"?false:(im==="alle"||im==="einst_aus"); layout(b);
+    $("#ver").textContent="v"+st.version;
+    const ss=Object.values(S.source_status||{}), ok=ss.filter(x=>x.ok).length, bad=ss.length-ok;
+    $("#lastChk").textContent=L("Zuletzt geprüft ","Last check ")+t(S.last_run);
+    $("#srcOk").textContent=ss.length?L(`Quellen: ${ok} von ${ss.length} OK`,`Sources: ${ok} of ${ss.length} OK`):L("Quellen: –","Sources: –");
+    const ac=!ss.length?"#666":bad===0?"var(--ok)":bad<=2?"var(--warn)":"var(--bad)"; $("#amp").style.background=ac; $("#amp").style.color=ac;
+    BRAND_TIP=L(`ARGOS-Tracker · Version ${st.version} · erstellt ${st.version_date}\nPrüft alle ${s.interval_minutes||5} Min. · Quellen: ${ss.length?ok+" von "+ss.length+" OK":"–"}\n\nDas Frühwarn-Radar für öffentliche Meldungen: Ad-hoc-Mitteilungen, SEC-Meldungen, Pressemitteilungen und Nachrichten zu deiner Watchlist – mit Alarm, bevor es die breite Öffentlichkeit erfährt. Nur öffentliche Daten, keine Anlageberatung.\n\nKlick: Programm öffnen.`,
+      `ARGOS-Tracker · Version ${st.version} · built ${st.version_date}\nChecks every ${s.interval_minutes||5} min. · Sources: ${ss.length?ok+" of "+ss.length+" OK":"–"}\n\nThe early-warning radar for public reports: ad-hoc releases, SEC filings, press releases and news about your watchlist – with an alarm before the broad public knows. Public data only, no investment advice.\n\nClick: open the program.`);
+    paused=!!s.paused; $("#bPause").classList.toggle("on",paused);
+    $("#bPause .t").textContent=paused?L("Weiter","Resume"):L("Pause","Pause");
+    for(const [id,de,en] of [["bCheck","Prüfen","Check"],["bStop","Alarm aus","Alarm off"],["bOpen","Öffnen","Open"],["bSet","Leiste","Bar"],["bCollapse","Einklappen","Collapse"],["bExpand","Ausklappen","Expand"]]) $("#"+id+" .t").textContent=L(de,en);
+    const res=S.last_result||"";
+    $("#dot").className="dot"+(S.running?" warn":res.startsWith("Achtung")?" bad":paused?" warn":"");
+    $("#status").textContent=S.running?L("Prüfe gerade …","Checking …"):paused?L("Pausiert","Paused"):res.startsWith("Achtung")?L(res.split(" Benachrichtigt:")[0],"New alerts!"):L("Überwachung läuft","Monitoring active");
+    $("#times").textContent=L(`Nächste Prüfung ${paused?"–":t(S.next_run)}`,`Next check ${paused?"–":t(S.next_run)}`);
+    $("#bStop").classList.toggle("red",!!S.alarm);
+    const maxAge=Number(s.max_age_days||0);
+    const hh=Number(b.hit_hours||0);
+    const hits=(await api("/api/hits")).filter(h=>{if((h.extra||{}).bar_hidden)return false;const ts=Date.parse(h.published)||Date.parse(h.found_at);if(isNaN(ts))return true;const age=(Date.now()-ts)/864e5;
+      if(maxAge&&age>maxAge)return false; if(hh&&(Date.now()-(Date.parse(h.found_at)||ts))/36e5>hh)return false; return true});
+    const h=hits[0]; HIT=h||null;
+    for(const id of ["hDeep","hHide"]) $("#"+id).classList.toggle("hide",!h);
+    $("#hDeep span").textContent=L("Prüfen","Check");
+    if(h){const x=h.extra||{}, dp=x.deep;
+      $("#hitTitle").textContent=(h.read?"":"● ")+h.title;
+      const when=L(`Gefunden ${td(h.found_at)}`,`Found ${td(h.found_at)}`)+(h.published?L(` · Veröffentlicht ${td(h.published)}`,` · Published ${td(h.published)}`):"");
+      $("#hitMeta").textContent=`${when} · ${h.entity_name} · ${h.source_label}`;
+      $("#hitMini").textContent=L(`gef. ${td(h.found_at)}`,`found ${td(h.found_at)}`)+(h.published?L(` · veröff. ${td(h.published)}`,` · publ. ${td(h.published)}`):"")+" ·";
+      const tk=x.ticker||""; $("#hitChip").dataset.tip=[x.company,x.ticker,x.isin].filter(Boolean).join(" · ");
+      $("#hitChip").textContent=tk; $("#hitChip").classList.toggle("hide",!tk);
+      const v=$("#hitVerdict"); v.className="chip vd"+(dp?" "+(dp.verdict||""):" hide");
+      v.textContent=dp?(dp.verdict==="alt"?L("Alte Geschichte","Old story"):dp.verdict==="neu"?L("Wirklich neu","Really new"):L("Unklar","Unclear")):"";
+      v.dataset.tip=dp?(dp.msg||""):"";
+    } else {$("#hitTitle").textContent=L("Kein aktueller Hinweis","No current alert");$("#hitMini").textContent="";$("#hitMeta").textContent=L("Neue Meldungen erscheinen hier.","New reports appear here.");$("#hitChip").classList.add("hide");$("#hitVerdict").classList.add("hide")}
+  }catch(e){$("#status").textContent=L("Programm nicht erreichbar","Program not reachable");$("#dot").className="dot bad"}
+}
+$("#hDeep").onclick=async e=>{e.stopPropagation();if(!HIT)return;const b=$("#hDeep");b.disabled=true;$("#hDeep span").textContent=L("prüft …","checking …");
+  try{await api("/api/deep-check",{id:HIT.id})}catch(err){} b.disabled=false;refresh()};
+$("#hHide").onclick=async e=>{e.stopPropagation();if(!HIT)return;await api("/api/bar-dismiss",{id:HIT.id});call("tip_hide");refresh()};
+$("#hitVerdict").onclick=e=>e.stopPropagation();
+$("#bCheck").onclick=()=>api("/api/check-now",{}).then(refresh);
+$("#bPause").onclick=()=>api("/api/settings",{paused:!paused}).then(refresh);
+$("#bStop").onclick=()=>api("/api/stop-alarm",{}).then(refresh);
+$("#bOpen").onclick=()=>openMain("hits");
+$("#bSet").onclick=()=>openMain("bar");
+$("#bCollapse").onclick=()=>call("collapse",true);
+$("#bExpand").onclick=()=>call("collapse",false);
+document.querySelectorAll("[title]").forEach(el=>{el.dataset.tip=el.title;el.removeAttribute("title")});
+document.querySelectorAll("[data-tip]").forEach(el=>{
+  el.addEventListener("mouseenter",()=>{if(!INFO&&el.classList.contains("kb"))return;if(!tipText(el))return;const r=el.getBoundingClientRect();call("tip",tipText(el),r.left+r.width/2)});
+  el.addEventListener("mouseleave",()=>call("tip_hide"));
+});
+const TIP_EN={bCheck:"Check all sources now.",bPause:"Pause / resume automatic checking.",bStop:"Stop the alarm that is ringing.",bOpen:"Open the program window.",bSet:"Settings of the bar.",bCollapse:"Collapse (mini bar or hide completely – set under Bar → When collapsing)."};
+function tipText(el){if(el.classList.contains("brand")&&BRAND_TIP)return BRAND_TIP;return EN&&TIP_EN[el.id]?TIP_EN[el.id]:el.dataset.tip}
+window.addEventListener("resize",()=>document.body.classList.toggle("line",window.innerHeight<=8));
+refresh(); setInterval(refresh,3000);
+</script>
+</body>
+</html>

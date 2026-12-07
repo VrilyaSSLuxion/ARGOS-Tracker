@@ -1,0 +1,1600 @@
+<!doctype html>
+<html lang="de" data-theme="gold_violett">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARGOS-Tracker</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script src="/lang_en.js"></script>
+<style>
+/* ---------- Farbwelten ---------- */
+:root,[data-theme="gold_violett"]{
+  --bg:#09090c;--side:#0f0f14;--card:#14141a;--card2:#1b1b23;--line:#2a2a35;--line-gold:#6b5418;
+  --text:#ecebf2;--muted:#9a99a8;--gold:#e3b23c;--gold-2:#f5cf6a;--gold-soft:rgba(227,178,60,.12);
+  --violet:#9b4dff;--violet-2:#c18bff;--violet-soft:rgba(155,77,255,.16);
+  --accent:var(--gold);--accent-text:#141008;--head:var(--gold);
+  --ok:#30d158;--ok-soft:rgba(48,209,88,.14);--bad:#ff453a;--bad-soft:rgba(255,69,58,.13);--warn:#ffb340;--warn-soft:rgba(255,179,64,.14);
+  --glow:0 0 0 1px rgba(155,77,255,.35),0 8px 30px rgba(155,77,255,.12);
+  --hero:linear-gradient(135deg,rgba(155,77,255,.22),rgba(227,178,60,.10) 60%,transparent);
+}
+[data-theme="gold_grau"]{
+  --bg:#18181b;--side:#141416;--card:#1f1f23;--card2:#26262b;--line:#34343b;--line-gold:#8a6a1c;
+  --text:#ececef;--muted:#a1a1aa;--gold:#e0a526;--gold-2:#f0c35a;--gold-soft:rgba(224,165,38,.12);
+  --violet:#e0a526;--violet-2:#f0c35a;--violet-soft:rgba(224,165,38,.10);
+  --accent:var(--gold);--accent-text:#16120a;--head:var(--gold);
+  --glow:0 0 0 1px rgba(224,165,38,.30);--hero:linear-gradient(135deg,rgba(224,165,38,.14),transparent 70%);
+}
+[data-theme="klassisch"]{
+  --bg:#f5f6f8;--side:#ffffff;--card:#ffffff;--card2:#f7f8fa;--line:#e3e6eb;--line-gold:#c9d3ea;
+  --text:#1d2330;--muted:#667085;--gold:#2457d6;--gold-2:#2457d6;--gold-soft:#e8eefc;
+  --violet:#2457d6;--violet-2:#2457d6;--violet-soft:#e8eefc;--accent:#2457d6;--accent-text:#fff;--head:#1d2330;
+  --ok:#1a9a52;--ok-soft:#e5f5ec;--bad:#c4321c;--bad-soft:#fdecea;--warn:#b54708;--warn-soft:#fdf0e3;
+  --glow:0 1px 3px rgba(0,0,0,.06);--hero:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--gold)}
+/* ---------- Grundgerüst: Seitenleiste wie ABEM Vault ---------- */
+.shell{display:flex;min-height:100vh}
+aside{width:228px;flex:none;background:var(--side);border-right:1px solid var(--line-gold);padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;margin:0 4px 18px}
+.brand svg{flex:none}
+.brand b{font-size:16px;color:var(--head);line-height:1.2}
+.brand small{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.navbtn:hover{border-color:var(--line-gold)}
+.navbtn.on{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
+.navbtn .cnt{margin-left:auto;background:var(--violet);color:#fff;border-radius:99px;font-size:11.5px;padding:0 7px;display:none}
+.navbtn .cnt.show{display:inline-block}
+.side-foot{margin-top:auto;font-size:12px;color:var(--muted);padding:0 4px}
+main{flex:1;min-width:0;padding:26px 30px 70px;max-width:1080px}
+h1.page{font-size:22px;color:var(--head);margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{font-size:16.5px;margin:0 0 10px;color:var(--head)}
+.muted{color:var(--muted)}.small{font-size:13px}
+.spacer{flex:1}
+.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+/* ---------- Knöpfe ---------- */
+.btn{background:var(--accent);color:var(--accent-text);border:1px solid var(--accent);border-radius:8px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--gold);border-color:var(--line-gold)}
+.btn.violet{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn.danger{background:var(--bad-soft);color:var(--bad);border:1px solid rgba(255,69,58,.45)}
+.btn.sm{padding:5px 11px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.linkbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card2);color:var(--text);text-decoration:none;padding:5px 11px;border-radius:7px;font-size:13px;font-weight:600}
+.linkbtn:hover{border-color:var(--gold);color:var(--gold)}
+.linkbtn.main{border-color:var(--violet);background:var(--violet-soft);color:var(--violet-2)}
+/* ---------- Status-Kopf ---------- */
+.hero{background:var(--hero),var(--card);border:1px solid var(--line-gold);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--glow)}
+.hero .big{font-size:18px;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:99px;font-size:12.5px;font-weight:700}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.vi{background:var(--violet-soft);color:var(--violet-2)}
+.pill.flat:before{display:none}
+/* ---------- Hinweis-Karten ---------- */
+.hit{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px;margin-bottom:12px}
+.hit.unread{border-left:4px solid var(--violet);box-shadow:var(--glow)}
+.hit .t{font-size:15.5px;font-weight:700;color:var(--text);text-decoration:none}
+.hit .t:hover{color:var(--gold)}
+.meta{font-size:12.5px;color:var(--muted);margin-top:3px}
+.stock{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.chip{border:1px solid var(--line-gold);background:var(--gold-soft);color:var(--gold-2);border-radius:6px;padding:2px 9px;font-size:12.5px;font-weight:600;font-family:Consolas,"Cascadia Mono",monospace}
+.chip.name{font-family:inherit;color:var(--text);border-color:var(--line);background:var(--card2)}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.venues{font-size:12.5px;color:var(--muted);margin-top:8px}
+/* ---------- Watchlist ---------- */
+.ent{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.ent.on{border-color:var(--line-gold)}
+.ent-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ent-head h3{margin:0;font-size:17px;flex:1;color:var(--head)}
+.switch{position:relative;width:50px;height:30px;flex:none;display:inline-block}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;background:#3a3a44;border-radius:99px;cursor:pointer;transition:.2s}
+[data-theme="klassisch"] .switch span{background:#d0d4db}
+.switch span:before{content:"";position:absolute;width:26px;height:26px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.switch input:checked+span{background:var(--ok)}
+.switch input:checked+span:before{transform:translateX(20px)}
+.switch.sm{width:42px;height:25px}.switch.sm span:before{width:21px;height:21px}.switch.sm input:checked+span:before{transform:translateX(17px)}
+.src{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.src .grow{flex:1;min-width:0}
+.src .x{background:none;border:1px solid transparent;color:var(--muted);cursor:pointer;font-size:17px;border-radius:6px;width:30px;height:30px}
+.src .x:hover{color:var(--bad);border-color:rgba(255,69,58,.45)}
+/* ---------- Formulare ---------- */
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1;min-width:200px}
+.set{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.set:last-child{border-bottom:0}
+/* Knopfzeile direkt nach einer Einstellungszeile: Abstand zum Trennstrich (Knöpfe klebten am Strich) */
+.set+.flex,.set+p{margin-top:14px}
+.set>label:first-child,.set>.lbl{width:250px;font-weight:600}
+.set .ctl{flex:1;min-width:200px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+label.f{display:block;margin:10px 0 4px;font-weight:600;font-size:14px}
+input[type=text],input[type=password],input[type=number],select{width:100%;max-width:420px;padding:8px 11px;border:1px solid var(--line);border-radius:7px;background:var(--card2);color:var(--text);font:inherit}
+input:focus,select:focus{outline:none;border-color:var(--gold)}
+input[type=range]{accent-color:var(--gold);width:200px}
+input[type=checkbox]{accent-color:var(--ok)}
+.i{display:inline-grid;place-items:center;width:17px;height:17px;border:1.5px solid var(--gold);color:var(--gold);border-radius:50%;font-size:11px;font-weight:700;font-style:italic;font-family:Georgia,serif;cursor:help;margin-left:6px;vertical-align:1px}
+.theme-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.theme-pick button{border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:12px;cursor:pointer;text-align:left;color:var(--text);font:inherit}
+.theme-pick button.on{border-color:var(--gold)}
+.sw{display:flex;gap:6px;margin-bottom:8px}.sw i{width:26px;height:26px;border-radius:6px;display:block;border:1px solid rgba(255,255,255,.15)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--card2);color:var(--text);border:1px solid var(--gold);padding:10px 18px;border-radius:10px;display:none;max-width:90vw;z-index:9}
+.err{color:var(--bad);font-size:13px;word-break:break-word}.okmsg{color:var(--ok);font-size:13px}
+.hidden{display:none!important}
+.ptable{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
+.ptable th{background:var(--card2);color:var(--gold);text-align:left;font-size:13px;padding:9px 12px;border-bottom:1px solid var(--line-gold)}
+.ptable td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top;font-size:13.5px;word-break:break-word}
+.ptable td:first-child{font-weight:700;width:24%}
+.ptable td:nth-child(3){width:12%;white-space:nowrap}
+.ptable td:last-child,.ptable th:last-child{width:12%;border-left:1px solid var(--line);color:var(--muted)}
+.ptable td+td,.ptable th+th{border-left:1px solid var(--line)}
+.ptitle{font-size:16px;color:var(--head);margin:6px 0 8px}
+.about p,.about li{line-height:1.6}
+.about td:first-child{width:20%}
+/* Radar-Animation */
+/* Titelleiste (Windows-Programm) */
+#titlebar{position:fixed;top:0;left:0;right:0;height:40px;z-index:20;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;
+  background:var(--side);border-bottom:1px solid var(--line-gold);user-select:none}
+.tb-title{color:var(--gold);font-weight:700;font-size:14px}
+/* Knöpfe 1:1 wie ABEM Vault (ui.css .tb .x button) */
+.tbtn{width:32px;height:24px;border:1px solid var(--gold);border-radius:5px;display:flex;align-items:center;justify-content:center;
+  color:var(--gold);background:var(--bg);font-size:13px;font-weight:700;cursor:pointer;padding:0;line-height:1}
+.tbtn i{display:block;width:11px;height:2px;background:var(--gold)}
+.tbtn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.tbtn:hover{filter:brightness(1.3)}
+.tbtn.on{background:var(--gold);color:var(--bg)}
+.tbtn.on i{background:var(--bg)}
+.tbtn.close{color:#fff;background:#8a1c1c;box-shadow:inset 0 0 0 1px var(--bg)}
+.tbtn.lang{width:auto;padding:0 8px;font-size:12px;letter-spacing:.5px;display:inline-flex}
+#titlebar{gap:6px}
+.langwrap{position:relative}
+.langmenu{position:absolute;right:0;top:34px;background:var(--card2);border:1px solid var(--line-gold);border-radius:8px;padding:4px;min-width:150px;z-index:30}
+.langmenu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:7px 10px;border-radius:6px;cursor:pointer;font:inherit}
+.langmenu button:hover{background:var(--gold-soft);color:var(--gold)}
+body.desktop .shell{padding-top:40px}
+body.desktop aside{top:40px;height:calc(100vh - 40px)}
+aside{overflow-y:auto;scrollbar-width:thin}
+/* ===== v11: Fenster wie ABEM Vault ===== */
+/* Bildlauf nur unterhalb der Titelleiste: Seitenleiste und Inhalt scrollen getrennt */
+body.desktop{overflow:hidden}
+body.desktop .shell{position:fixed;top:40px;left:1px;right:1px;bottom:1px;min-height:0;padding-top:0}
+body.desktop aside{position:static;top:auto;height:100%}
+body.desktop main{height:100%;overflow:auto;max-width:none;padding:22px 26px 60px}
+body.desktop main>section{max-width:1080px;margin:0 auto}
+body.desktop.wide main>section{max-width:none}
+/* Bildlaufleisten einheitlich dunkelgrau */
+*{scrollbar-color:#4a4a52 #121216;scrollbar-width:thin}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track{background:#121216}
+::-webkit-scrollbar-thumb{background:#4a4a52;border-radius:6px;border:2px solid #121216}::-webkit-scrollbar-thumb:hover{background:#6a6a74}
+/* Reiter-Knöpfe in den Maßen der Vault (190 px Spalte, 14 px halbfett, grauer Rand) */
+aside{width:190px;padding:12px 10px;gap:0;background:#0e0e12;border-right:1px solid #3a3320}
+.navbtn{padding:9px 12px;border-radius:8px;border:1.5px solid #4a4a52;margin-bottom:7px;color:#ddd;font-weight:600;font-size:14px;background:transparent;line-height:1.2}
+.navbtn:hover{border-color:var(--gold)}
+.navbtn.on{border-color:var(--gold);color:var(--gold);background:#2a2414}
+.brand{margin:0 2px 10px}.brand b{font-size:15px}
+
+aside .brand{margin-bottom:6px}
+aside .brand b{font-size:14.5px;white-space:nowrap}
+aside .brand small{font-size:10.5px;line-height:1.3}
+aside::-webkit-scrollbar{width:7px}
+.brand small{font-size:11px}
+/* v11: Fensterränder zum Größe-Ändern (unsichtbar) */
+.rz{position:fixed;z-index:300;display:none}
+body.desktop .rz{display:block}
+.rz.l{left:0;top:6px;bottom:6px;width:5px;cursor:ew-resize}.rz.r{right:0;top:6px;bottom:6px;width:5px;cursor:ew-resize}
+.rz.t{top:0;left:6px;right:6px;height:4px;cursor:ns-resize}.rz.b{bottom:0;left:6px;right:6px;height:5px;cursor:ns-resize}
+.rz.tl{left:0;top:0;width:8px;height:8px;cursor:nwse-resize}.rz.tr{right:0;top:0;width:8px;height:8px;cursor:nesw-resize}
+.rz.bl{left:0;bottom:0;width:8px;height:8px;cursor:nesw-resize}.rz.br{right:0;bottom:0;width:8px;height:8px;cursor:nwse-resize}
+/* v11: großer Info-Kasten wie in der Vault */
+#tipbox{position:fixed;z-index:400;max-width:420px;background:#0d0d11fa;border:1.5px solid var(--gold);border-radius:10px;padding:10px 13px;font-size:13.5px;line-height:1.45;box-shadow:0 6px 20px #000;white-space:pre-line;display:none;color:var(--text);pointer-events:none}
+.i{cursor:help}
+/* v11: Art-Kennzeichen mit deutlichem Rahmen (Vault) in Farben je Art (Tracker) */
+.art{display:inline-block;border:1px solid currentColor;background:transparent!important;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:600;white-space:normal;max-width:100%}
+.art.os{color:#c58ce0}.art.free{color:#3fbf6f}.art.fm{color:#f0a030}.art.paid{color:#ff6b5e}
+/* v11: Sprachmenü mit Kürzel wie in der Vault */
+.langmenu button b{color:var(--gold);display:inline-block;width:28px}
+/* v11: Hinweis-Karten – Folgeartikel und genau prüfen */
+.follow{border-left:4px solid #6a6a74!important;opacity:.85}
+.ftag{display:inline-block;border:1px solid #9a9aa5;color:#c9c9d2;border-radius:6px;padding:1px 7px;font-size:11.5px;margin:6px 0 0}
+.deep{margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px}
+.deep.alt{border:1px solid #c98a1b;background:#2a2110;color:#f0d9a0}.deep.neu{border:1px solid var(--ok);background:#12261a;color:#bfe8cd}.deep.unklar{border:1px solid #4a4a52;background:#1b1b22}
+/* v11: Set-Files / Archiv / Einrichtung */
+.vtbl{width:100%;border-collapse:collapse;border:1px solid #3a3320;margin:6px 0 10px}
+.vtbl th{text-align:left;color:var(--gold);font-size:12.5px;font-weight:600;padding:6px 8px;border-bottom:1px solid #3a3320}
+.vtbl td{padding:6px 8px;border-bottom:1px solid #26262c;vertical-align:top;font-size:13px}.vtbl td+td,.vtbl th+th{border-left:1px solid #3a3320}
+.warnbox{border:1px solid #c98a1b;background:#2a2110;border-radius:8px;padding:12px 14px;margin:12px 0;color:#f0d9a0;line-height:1.45}
+.okbox{border:1px solid var(--ok);background:#12261a;border-radius:8px;padding:12px 14px;margin:12px 0;color:#bfe8cd;line-height:1.45}
+#setup{position:fixed;inset:41px 1px 1px 1px;z-index:250;background:#0b0b0ef7;display:flex;align-items:center;justify-content:center}
+#setup .box{width:min(640px,92vw);background:var(--card);border:1.5px solid var(--gold);border-radius:14px;padding:22px 24px;box-shadow:var(--glow)}
+#setup .steps{display:flex;gap:6px;margin:0 0 14px}#setup .steps i{flex:1;height:4px;border-radius:2px;background:#3a3a44}#setup .steps i.on{background:var(--gold)}
+ol.steps{line-height:1.6;padding-left:22px}ol.steps li{margin:0 0 12px}
+.hbBtns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+/* „Logos ▾“ unten wie in der Vault */
+.logoBtn{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid #5a4a1c;border-radius:10px;cursor:pointer;color:var(--gold);font-weight:600;background:transparent;font:inherit;font-weight:600;width:100%;margin:6px 0 7px}
+.logoBtn:hover{border-color:var(--gold);background:#1d1a12}.logoBtn img{width:40px;height:40px}
+.logoMenu{position:fixed;z-index:60;background:#15151a;border:1.5px solid var(--gold);border-radius:8px;padding:4px;min-width:250px;box-shadow:0 6px 20px #000a}
+.logoMenu>div{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--text)}.logoMenu>div:hover{background:#2a2410;color:var(--gold)}
+.logoMenu img{width:22px;height:22px}
+.logoOverlay{position:fixed;inset:41px 1px 1px 1px;background:#0b0b0e;z-index:150;display:flex;align-items:center;justify-content:center}
+.logoOverlay img{width:min(calc(100vh - 80px),calc(100vw - 40px));height:min(calc(100vh - 80px),calc(100vw - 40px))}
+.logoOverlay .btn{position:absolute;right:16px;bottom:14px}
+/* „Programm beenden“ so groß wie die anderen Reiter */
+.quitTab{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:8px;border:1.5px solid rgba(255,69,58,.55);background:#2a1212;color:#ff8a7a;font:inherit;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:7px;line-height:1.2}
+.quitTab:hover{border-color:var(--bad);color:#fff}
+.side-foot{margin-top:auto;padding:0}
+.side-foot .small{padding:0 4px}
+/* Hintergrundzeichen wie in der Vault */
+.wm{position:fixed;right:18px;bottom:18px;width:250px;height:250px;opacity:.2;pointer-events:none;z-index:0}
+main>section{position:relative;z-index:1}
+/* „Über“ wie in der Vault: fließender Text, goldene Überschriften in Großbuchstaben */
+#tab-about .card{background:none;border:0;padding:0;margin:0;box-shadow:none}
+#tab-about .card h2{font-size:14px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #3a3320;padding-bottom:4px;margin:18px 0 8px}
+#tab-about p,#tab-about li{font-size:13.5px;line-height:1.55}
+html.noinfo .i{display:none!important}
+html[lang=en] .de-only{display:none!important} html:not([lang=en]) .en-only{display:none!important}
+/* Änderungen wie in der Vault: Überschrift golden in Großbuchstaben, Datum fett und grau */
+.vh4{color:var(--gold);margin:18px 0 8px;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #3a3320;padding-bottom:4px}
+.vh4 .d{color:var(--muted);text-transform:none;letter-spacing:0}
+#changesList ul{margin:4px 0 8px 18px;padding:0;line-height:1.55;font-size:13.5px}#changesList li{margin:3px 0}
+/* Tabelle „Ähnliche Programme“: Trennstriche und Sortieren */
+.stable td+td,.stable th+th{border-left:1px solid #3a3320}
+.stable th{cursor:pointer}.stable th:hover{color:var(--gold-2)}
+.stable th .arr{color:var(--violet-2);margin-left:4px}
+#frame{display:none;position:fixed;inset:0;border:1px solid var(--gold);pointer-events:none;z-index:200}
+body.desktop #frame{display:block}
+#alarmBanner{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;
+  background:var(--card2);border:2px solid var(--bad);border-radius:12px;padding:10px 14px;max-width:min(760px,92vw);box-shadow:0 10px 40px rgba(255,69,58,.25)}
+#alarmBanner.hidden{display:none}
+.pinred{font-size:14px;line-height:1;filter:saturate(1.2)}
+html:not(.pin-vault) .pin-v, html.pin-vault .pin-r{display:none}
+/* Logo-Darstellung: B = Radar oben + Logo darunter (Standard), A = Logo mit Radarstrahl */
+html:not(.style-a) .only-a, html.style-a .only-b{display:none!important}
+.side-logo{display:block;width:118px;height:118px;margin:1px auto 14px}
+#radarB{flex:none}
+#radarB .sweepB{transform-origin:20px 20px}
+.anim #radarB .sweepB{animation:spin 3s linear infinite}
+.anim #radarB .blipB{animation:blipB 3s linear infinite}
+@keyframes blipB{0%,30%{opacity:.15}38%{opacity:1}75%,100%{opacity:.15}}
+.logo-wrap{position:relative;width:58px;height:58px;flex:none}
+.logo-wrap img,.logo-wrap svg{position:absolute;inset:0}
+#radar .sweep{transform-origin:48px 48px;opacity:0}
+.anim #radar .sweep{opacity:1;animation:spin 3.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Programmname */
+.namecard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.namecard.sel{border-color:var(--gold);box-shadow:var(--glow)}
+.namecard h3{margin:0 0 8px;color:var(--head);font-size:17px}
+.acr{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.acr span{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:13.5px}
+.acr b{color:var(--gold);font-size:16px}
+/* Ähnliche Programme */
+.scrollx{overflow:auto;max-height:calc(100vh - 250px);border:1px solid var(--line);border-radius:12px}
+body.wide main{max-width:none}
+.stable{border-collapse:collapse;min-width:1250px;width:100%;background:var(--card)}
+.stable th{position:sticky;top:0;background:var(--card2);color:var(--gold);text-align:left;font-size:12.5px;padding:9px 10px;border-bottom:1px solid var(--line-gold);white-space:nowrap}
+.stable td{padding:8px 10px;border-top:1px solid var(--line);border-left:1px solid var(--line);vertical-align:top;font-size:13px}
+.stable td:nth-child(2){font-weight:700}
+.stable td{word-break:normal;overflow-wrap:break-word;hyphens:manual;min-width:110px}
+.stable .art{white-space:nowrap}
+.todo{color:#ffb35c;font-weight:700}
+.ptable th{cursor:pointer;user-select:none}.ptable th .arr{color:var(--gold);margin-left:4px;font-size:11px}
+.what{margin-top:8px;font-size:13.5px;color:var(--text)}
+.sbox{margin:10px 0 6px;border:1px solid var(--line-gold);background:var(--gold-soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.srow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:3px 0}.srow>span:first-child{min-width:140px;color:var(--muted)}.mono{font-family:Consolas,monospace;color:var(--gold-2)}
+.stable td a{overflow-wrap:anywhere}
+.stable td:first-child,.stable th:first-child{min-width:0;width:48px;white-space:nowrap;text-align:center}
+.yes{color:var(--ok);font-weight:700}.part{color:var(--warn);font-weight:700}
+ol li,ul li{margin-bottom:5px}
+@media (max-width:820px){
+  .shell{flex-direction:column}
+  aside{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line-gold);padding:10px 12px}
+  .brand{margin:0 8px 0 0;width:100%}
+  .navbtn{width:auto;padding:7px 10px;font-size:13.5px}
+  .side-foot{display:none}
+  main{padding:18px 16px 60px}
+  .set>label:first-child,.set>.lbl{width:100%}
+}
+#setup .later{color:var(--gold);opacity:.85;margin:10px 0 0}
+</style>
+</head>
+<body>
+<!-- Titelleiste (nur im Windows-Programm, wie ABEM Vault) -->
+<div id="titlebar" class="hidden">
+  <img src="/logo.svg" alt="" width="22" height="22">
+  <span class="tb-title" id="tbTitle">ARGOS-Tracker</span>
+  <div class="spacer"></div>
+  <div class="langwrap">
+    <button class="tbtn lang" id="langBtn" title="Sprache / Language">DE ▾</button>
+    <div class="langmenu hidden" id="langMenu">
+      <button data-lang="de"><b>DE</b>Deutsch</button>
+      <button data-lang="en"><b>EN</b>English</button>
+    </div>
+  </div>
+  <button class="tbtn" id="tbPin" title="Fenster im Vordergrund halten"><svg class="pin-v" viewBox="0 0 24 24"><path d="M12 17v5M8 3h8l-1 6 3 4H6l3-4z"/></svg><span class="pin-r pinred">📌</span></button>
+  <button class="tbtn" id="tbMin" title="Minimieren"><i></i></button>
+  <button class="tbtn" id="tbMax" title="Maximieren / vorherige Größe"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14"/></svg></button>
+  <button class="tbtn close" id="tbClose" title="Fenster schließen – die Überwachung läuft unten rechts neben der Uhr weiter">✕</button>
+</div>
+<div class="shell">
+<aside>
+  <div class="brand">
+    <!-- Variante B (Standard): der ursprüngliche Radar, animiert – darunter das Logo -->
+    <svg id="radarB" class="only-b" width="46" height="46" viewBox="0 0 40 40" aria-hidden="true">
+      <defs>
+        <linearGradient id="sweepB" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="var(--gold)" stop-opacity="0"/>
+          <stop offset="1" stop-color="var(--gold)" stop-opacity=".55"/>
+        </linearGradient>
+      </defs>
+      <circle cx="20" cy="20" r="18" fill="none" stroke="var(--gold)" stroke-width="2.2"/>
+      <circle cx="20" cy="20" r="11.5" fill="none" stroke="var(--violet)" stroke-width="1.6" opacity=".9"/>
+      <circle cx="20" cy="20" r="5" fill="none" stroke="var(--gold)" stroke-width="1.4" opacity=".7"/>
+      <g class="sweepB">
+        <path d="M20 20 L20 2.5 A17.5 17.5 0 0 1 32.4 7.6 Z" fill="url(#sweepB)"/>
+        <path d="M20 20 L32.4 7.6" stroke="var(--gold-2)" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+      <circle class="blipB" cx="29" cy="25" r="2.6" fill="var(--violet-2)"/>
+      <circle cx="20" cy="20" r="2" fill="var(--gold)"/>
+    </svg>
+    <!-- Variante A: ARGOS-Logo mit drehendem Radarstrahl darüber -->
+    <div class="logo-wrap only-a">
+      <img src="/logo.svg" alt="ARGOS-Logo" width="58" height="58">
+      <svg id="radar" width="58" height="58" viewBox="0 0 96 96" aria-hidden="true">
+        <defs>
+          <linearGradient id="sweepG" x1="0" y1="0" x2="1" y2="0.6">
+            <stop offset="0" stop-color="#ffd76a" stop-opacity="0"/>
+            <stop offset="1" stop-color="#ffd76a" stop-opacity=".85"/>
+          </linearGradient>
+        </defs>
+        <g class="sweep">
+          <!-- Leuchtspur (ca. 60°) bis zum inneren Goldring -->
+          <path d="M48 48 L20.8 32.3 A31.4 31.4 0 0 1 70.2 25.8 Z" fill="url(#sweepG)" opacity=".9"/>
+          <path d="M48 48 L70.2 25.8" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="48" cy="48" r="2.4" fill="#fff3c4"/>
+        </g>
+      </svg>
+    </div>
+    <div><b id="appName">ARGOS-Tracker</b><small>Augur · Radar · Gold · Omen · Signal</small></div>
+  </div>
+  <img class="only-b side-logo" src="/logo.svg" alt="ARGOS-Logo">
+  <button class="navbtn on" data-tab="hits">Hinweise <span class="cnt" id="unreadCnt"></span></button>
+  <button class="navbtn" data-tab="archive">Archiv</button>
+  <button class="navbtn" data-tab="watch">Watchlist</button>
+  <button class="navbtn" data-tab="alerts">Benachrichtigungen</button>
+  <button class="navbtn" data-tab="sounds">Alarmtöne</button>
+  <button class="navbtn" data-tab="bar">Leiste</button>
+  <button class="navbtn" data-tab="blocks">Blöcke</button>
+  <button class="navbtn" data-tab="settings">Einstellungen</button>
+  <button class="navbtn" data-tab="links">Konten &amp; Links</button>
+  <button class="navbtn" data-tab="planned">Geplant</button>
+  <button class="navbtn" data-tab="changes">Änderungen</button>
+  <button class="navbtn" data-tab="similar">Ähnliche Programme</button>
+  <button class="navbtn" data-tab="help">Handbuch</button>
+  <button class="navbtn" data-tab="sets">Set-Files</button>
+  <button class="navbtn" data-tab="names">Programmname</button>
+  <button class="navbtn" data-tab="about">Über ARGOS-Tracker</button>
+  <div class="side-foot">
+    <button class="logoBtn" id="logoBtn" title="Logo groß · Hintergrund-Zeichen groß · Bedeutung von Logo und Farben"><img src="/logo.svg" alt=""><span>Logos ▾</span></button>
+    <button class="quitTab" id="quitBtn">Programm beenden</button>
+    <div class="small muted" title="Nur öffentliche Daten. Keine Anlageberatung."><span id="verLbl"></span></div>
+  </div>
+</aside>
+
+<main>
+  <!-- HINWEISE -->
+  <section id="tab-hits">
+    <div class="hero">
+      <div class="flex">
+        <span id="statusPill" class="pill ok">…</span>
+        <span class="big" id="statusBig">Lade …</span>
+        <div class="spacer"></div>
+        <button class="btn" id="checkBtn">Jetzt prüfen</button>
+      </div>
+      <p class="muted small" id="nextRun" style="margin:8px 0 0"></p>
+    </div>
+    <div class="flex" style="margin-bottom:10px">
+      <h1 class="page" style="margin:0">Neue Hinweise</h1>
+      <div class="spacer"></div>
+      <label class="small muted">Zeitraum <span class="i" title="Nur Meldungen zeigen und melden, die höchstens so alt sind (nach Veröffentlichungsdatum). Ältere Meldungen lösen keinen Alarm aus.">i</span>
+        <select id="ageSel" style="width:auto;padding:4px 8px">
+          <option value="1">letzte 24 Stunden</option><option value="3">letzte 3 Tage</option><option value="7">letzte 7 Tage</option>
+          <option value="30">letzte 30 Tage</option><option value="0">alle</option></select></label>
+      <label class="small muted">nach <select id="ageBase" style="width:auto;padding:4px 8px"><option value="pub">Veröffentlichung</option><option value="found">Fundzeit</option></select></label>
+      <label class="small muted">Sortieren <select id="hitSort" style="width:auto;padding:4px 8px">
+          <option value="found_desc">gefunden – neueste zuerst</option><option value="found_asc">gefunden – älteste zuerst</option>
+          <option value="pub_desc">veröffentlicht – neueste zuerst</option><option value="pub_asc">veröffentlicht – älteste zuerst</option></select></label>
+      <label class="small muted"><input type="checkbox" id="showFollow"> Folgeartikel zeigen <span class="i" title="Folgeartikel = ein neuer Artikel über eine Geschichte, die schon bekannt ist (z. B. eine Zeitung berichtet eine Woche später über den Singulus-Auftrag). Sie lösen keinen Alarm aus und sind standardmäßig ausgeblendet.">i</span></label>
+      <label class="small muted"><input type="checkbox" id="showBase"> auch Grundstand und zu alte zeigen</label>
+      <button class="btn ghost sm" id="readBtn">Alle als gelesen</button>
+    </div>
+    <div id="hits"></div>
+    <div class="card" style="margin-top:20px">
+      <h2>Zustand der Quellen</h2>
+      <div id="srcStatus" class="small"></div>
+    </div>
+  </section>
+
+  <!-- WATCHLIST -->
+  <section id="tab-watch" class="hidden">
+    <h1 class="page">Watchlist</h1>
+    <p class="sub">Schalter grün = wird überwacht. Die Stichwörter bestimmen, welche Pflichtmitteilungen zählen
+      (z. B. eine deutsche Firma meldet einen Auftrag von „SpaceX“). Jeder Eintrag kann einen eigenen Alarmton haben.</p>
+    <div id="entities"></div>
+    <div class="card">
+      <h2>Person oder Firma hinzufügen</h2>
+      <div class="row">
+        <div><label class="f">Name</label><input type="text" id="newEntName" placeholder="z. B. Jeff Bezos"></div>
+        <div><label class="f">Stichwörter (mit Komma trennen)</label><input type="text" id="newEntKw" placeholder="z. B. Blue Origin, Amazon, Bezos"></div>
+      </div>
+      <p class="muted small">Angelegt werden automatisch: deutsche Ad-hoc-Mitteilungen, US-Pressemitteilungen (beide mit diesen Stichwörtern) und eine Google-News-Suche.</p>
+      <button class="btn" id="addEntBtn">Hinzufügen</button>
+    </div>
+  </section>
+
+  <!-- BENACHRICHTIGUNGEN -->
+  <section id="tab-alerts" class="hidden">
+    <h1 class="page">Benachrichtigungen</h1>
+    <p class="sub">Empfehlung: <b>Telegram</b> (kostenlos, sofort am Handy, für dich und deinen Vater in einer Gruppe), dazu E-Mail.
+      Jede Meldung enthält Firma, Ticker, ISIN/WKN, Börsenplätze und <b>anklickbare Links</b> zur Originalmeldung.</p>
+
+    <div class="card">
+      <div class="flex"><h2 style="margin:0;flex:1">Telegram <span class="pill vi flat">empfohlen</span></h2>
+        <label class="switch"><input type="checkbox" data-set="telegram_enabled"><span></span></label></div>
+      <ol class="small">
+        <li>In Telegram <b>@BotFather</b> öffnen, <b>/newbot</b> schreiben, Namen vergeben.</li>
+        <li>Den angezeigten <b>Token</b> hier einfügen.</li>
+        <li>Deinem Bot eine Nachricht schicken (z. B. „Hallo“). Für deinen Vater: Bot in eine Gruppe aufnehmen und dort etwas schreiben.</li>
+        <li>„Chat-ID automatisch holen“ klicken, dann „Test senden“.</li>
+      </ol>
+      <label class="f">Bot-Token</label><input type="password" data-set="telegram_token" autocomplete="off">
+      <label class="f">Chat-ID</label><input type="text" data-set="telegram_chat_id">
+      <p><label><input type="checkbox" data-set="telegram_silent"> Lautlos zustellen (ohne Ton am Handy)</label></p>
+      <p class="flex"><button class="btn ghost" id="tgChatBtn">Chat-ID automatisch holen</button>
+        <button class="btn ghost" data-test="telegram">Test senden</button> <span class="small" data-res="telegram"></span></p>
+    </div>
+
+    <div class="card">
+      <div class="flex"><h2 style="margin:0;flex:1">E-Mail</h2>
+        <label class="switch"><input type="checkbox" data-set="email_enabled"><span></span></label></div>
+      <p class="small muted">Gmail: Server <b>smtp.gmail.com</b>, Port <b>587</b>, als Passwort ein <b>App-Passwort</b>
+        (Google-Konto → Sicherheit → App-Passwörter). GMX: mail.gmx.net, Port 587.</p>
+      <div class="row">
+        <div><label class="f">SMTP-Server</label><input type="text" data-set="smtp_host" placeholder="smtp.gmail.com"></div>
+        <div><label class="f">Port</label><input type="number" data-set="smtp_port"></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Absender / Benutzer</label><input type="text" data-set="smtp_user"></div>
+        <div><label class="f">Passwort (App-Passwort)</label><input type="password" data-set="smtp_password" autocomplete="off"></div>
+      </div>
+      <label class="f">Empfänger (mehrere mit Komma)</label><input type="text" data-set="email_to">
+      <p class="flex"><button class="btn ghost" data-test="email">Test senden</button> <span class="small" data-res="email"></span></p>
+    </div>
+
+    <div class="card">
+      <div class="flex"><h2 style="margin:0;flex:1">ntfy – Push aufs Handy ohne Konto</h2>
+        <label class="switch"><input type="checkbox" data-set="ntfy_enabled"><span></span></label></div>
+      <p class="small muted">App „ntfy“ installieren, dort ein Thema mit einem langen, schwer erratbaren Namen abonnieren.
+        Antippen der Meldung öffnet direkt die Originalmeldung, dazu bis zu 3 Link-Knöpfe.</p>
+      <div class="row">
+        <div><label class="f">Thema (Topic)</label><input type="text" data-set="ntfy_topic" placeholder="z. B. fruehwarn-7f3k9q2x"></div>
+        <div><label class="f">Server</label><input type="text" data-set="ntfy_server"></div>
+      </div>
+      <label class="f">Dringlichkeit <span class="i" title="5 = dringend: klingelt auch bei 'Nicht stören' lauter und länger (je nach Handy)">i</span></label>
+      <select data-set="ntfy_priority" style="max-width:260px"><option value="2">2 – leise</option><option value="3">3 – normal</option><option value="4">4 – hoch</option><option value="5">5 – dringend</option></select>
+      <p class="flex"><button class="btn ghost" data-test="ntfy">Test senden</button> <span class="small" data-res="ntfy"></span></p>
+    </div>
+
+    <div class="card">
+      <label><input type="checkbox" data-set="report_nothing_new"> Auch melden, wenn es <b>nichts Neues</b> gibt
+        <span class="muted small">(bei 5-Minuten-Takt nicht empfohlen)</span></label>
+      <p><button class="btn" data-save>Speichern</button></p>
+    </div>
+  </section>
+
+  <!-- ALARMTÖNE -->
+  <section id="tab-sounds" class="hidden">
+    <h1 class="page">Alarmtöne</h1>
+    <p class="sub">Wie bei der ABEM Vault: Für jeden Anlass stellst du ein, ob er läutet, welcher Ton (oder eine eigene Datei: MP3, WAV, OGG), wie lange
+      und welche Nachricht erscheint. Der Ton spielt am PC, auch wenn das Fenster geschlossen ist (Programm läuft unten rechts weiter).</p>
+    <div class="card">
+      <h2>Allgemein</h2>
+      <div class="set"><label>Alle Alarme pausieren <span class="i" title="An: Kein Alarm läutet mehr, bis du die Pause wieder ausschaltest. Hinweise werden trotzdem gesammelt und per Telegram/E-Mail gemeldet.">i</span></label>
+        <div class="ctl"><label class="switch"><input type="checkbox" data-al="paused"><span></span></label></div></div>
+      <div class="set"><label>Lautstärke <span class="i" title="Lautstärke aller Alarmtöne.">i</span></label>
+        <div class="ctl"><input type="range" min="0" max="100" step="5" data-al="volume" id="vol"><span id="volVal" class="muted"></span></div></div>
+      <div class="set"><label>Höchstgröße eigener Töne <span class="i" title="Eigene Tondateien dürfen höchstens so groß sein. Erlaubt sind MP3, WAV und OGG.">i</span></label>
+        <div class="ctl"><input type="number" min="1" max="50" data-al="max_mb" style="max-width:100px"> <span class="muted">MB</span></div></div>
+      <div class="flex"><button class="btn danger" id="stopAlarmBtn">■ Jetzt stoppen</button></div>
+    </div>
+    <div id="alarmScenarios"></div>
+    <div class="okbox"><b>Geplante eigene Alarmtöne</b>
+      <table class="vtbl" style="margin-top:6px"><tr><th>Ton</th><th>Woher</th><th>Hinweis</th></tr>
+        <tr><td><b>Nachrichtenton des „Königs“</b></td><td>King’s Game The Animation (Ōsama Game, Anime 2017)</td><td>Die ganze Klasse bekommt per Handy Befehle vom „König“ – der Ton, wenn eine neue Forderung kommt.</td></tr>
+        <tr><td><b>Telefonklingeln beim Ausstieg aus der Matrix</b></td><td>The Matrix (Film, 1999)</td><td>Das alte Telefon, über das Neo und die anderen die Matrix verlassen.</td></tr>
+        <tr><td><b>Handy-/Nachrichtenton</b></td><td>Steins;Gate (Anime 2011)</td><td>Handys und Nachrichten spielen eine große Rolle (D-Mail) – genauen Ton noch heraussuchen.</td></tr>
+        <tr><td><b>Tagebuch-Handy-Ton</b></td><td>Mirai Nikki / Future Diary (Anime 2011)</td><td>Die Zukunftstagebücher auf den Handys melden sich mit einem Ton – genauen Ton noch heraussuchen.</td></tr></table>
+      <p class="small" style="margin:6px 0 0">Achtung: Diese Töne sind urheberrechtlich geschützt. Du darfst sie nur <b>privat</b> auf deinem eigenen PC nutzen (eigene MP3/WAV-Datei bei „Eigene Datei“). In einer öffentlichen Version dürfen sie <b>nicht</b> mitgeliefert oder geteilt werden. Die Liste hält nur fest, welche Töne du einbauen wolltest und woher sie stammen.</p></div>
+    <p><button class="btn" id="saveAlarms">Alarme speichern</button></p>
+    <div class="card">
+      <h2>Alle Töne anhören</h2>
+      <div id="soundList" class="flex"></div>
+    </div>
+    <div class="card">
+      <h2>Töne am Handy</h2>
+      <ul class="small">
+        <li><b>Telegram:</b> Im Chat mit deinem Bot oben auf den Namen tippen → <b>Benachrichtigungen</b> → <b>Ton</b>. Dort einen eigenen Ton wählen oder eine Ton-Datei hochladen. So klingt das Frühwarnsystem anders als normale Nachrichten.</li>
+        <li><b>ntfy:</b> In der App das Thema öffnen → Einstellungen → eigener Ton/Vibration. Die Dringlichkeit stellst du unter „Benachrichtigungen“ ein.</li>
+        <li><b>E-Mail:</b> Im Mail-Programm eine Regel bzw. VIP-Absender mit eigenem Ton anlegen.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- LEISTE (wie ABEM Vault) -->
+  <section id="tab-bar" class="hidden">
+    <h1 class="page">Leiste</h1>
+    <p class="sub">Die ARGOS-Leiste sitzt wie bei der ABEM Vault direkt über der Windows-Taskleiste. Sie zeigt den Status, den neuesten Hinweis
+      mit Ticker und Knöpfe für Prüfen, Pause, Alarm aus und Öffnen. Nur im Windows-Programm. Änderungen gelten sofort.</p>
+    <div class="card">
+      <div class="set"><label>Leiste anzeigen <span class="i" title="Blendet die Leiste über der Taskleiste ein oder aus. Aus = nur noch das Symbol unten rechts neben der Uhr (dort: Rechtsklick → Leiste ein/aus).">i</span></label>
+        <div class="ctl"><label class="switch"><input type="checkbox" data-bar="visible"><span></span></label></div></div>
+      <div class="set"><label>Aufteilung <span class="i" title="Automatisch: ganze Breite, auf sehr breiten Bildschirmen kompakt in der Mitte.">i</span></label>
+        <div class="ctl"><select data-bar="layout" style="max-width:420px">
+          <option value="auto">Automatisch (empfohlen): ganze Breite, auf sehr breiten Bildschirmen kompakt mittig</option>
+          <option value="fuellen">Immer ganze Breite</option>
+          <option value="kompakt-mitte">Immer kompakt – mittig</option></select></div></div>
+      <div class="set"><label>Stil <span class="i" title="Volle Breite: gerade Kanten. Mit abgerundeten Ecken: wie volle Breite, aber mit runden Ecken. Mit Rand: schwebt mit Abstand links und rechts.">i</span></label>
+        <div class="ctl"><select data-bar="style" style="max-width:340px"><option value="voll">Volle Breite</option><option value="vollrund">Mit abgerundeten Ecken</option><option value="rand">Mit abgerundetem Rand (schwebend)</option></select></div></div>
+      <div class="set"><label>Rand links und rechts <span class="i" title="Nur beim Stil „Mit abgerundetem Rand“: so viel Abstand bleibt links und rechts frei.">i</span></label>
+        <div class="ctl"><input type="number" min="0" max="100" data-bar="margin" style="max-width:100px"> <span class="muted">px (0 bis 100)</span></div></div>
+      <div class="set"><label>Automatisch: kompakt bis Anteil <span class="i" title="Nur bei „Automatisch“: Braucht der Inhalt höchstens so viel Prozent der Bildschirmbreite, steht die Leiste kompakt in der Mitte.">i</span></label>
+        <div class="ctl"><input type="number" min="30" max="100" step="5" data-bar="compact_width" style="max-width:100px"> <span class="muted">%</span></div></div>
+      <div class="set"><label>Position</label>
+        <div class="ctl"><select data-bar="edge" style="max-width:300px"><option value="unten">Unten (über der Taskleiste)</option><option value="oben">Oben am Bildschirmrand</option></select></div></div>
+      <div class="set"><label>Höhe</label>
+        <div class="ctl"><select data-bar="height" style="max-width:300px"><option value="klein">Klein (einzeilig, 44 px)</option><option value="normal">Normal (64 px)</option><option value="gross">Groß (zweizeilig, 92 px)</option><option value="eigen">Eigene Höhe</option></select></div></div>
+      <div class="set"><label>Eigene Höhe <span class="i" title="Gilt nur, wenn bei Höhe „Eigene Höhe“ gewählt ist. Ab 62 Pixeln zeigt die Leiste zwei Zeilen, darunter eine.">i</span></label>
+        <div class="ctl"><input type="number" min="30" max="200" data-bar="custom_height" style="max-width:100px"> <span class="muted">px (30 bis 200)</span></div></div>
+      <div class="set"><label>Schriftgröße der Texte <span class="i" title="Größe aller Texte in der Leiste (Name, Status, Hinweis). Standard 13 px. Der Name ist 1 px größer, die zweite Zeile 1,5 px kleiner.">i</span></label>
+        <div class="ctl"><input type="number" min="9" max="20" step="0.5" data-bar="text_font" style="max-width:100px"> <span class="muted">px</span></div></div>
+      <div class="set"><label>Form der Knöpfe <span class="i" title="Etwas breiter als hoch: der Knopftext hat die eingestellte Schriftgröße. Würfel: Breite = Höhe; die Schrift wird dann automatisch so klein, dass der Text in den Würfel passt.">i</span></label>
+        <div class="ctl"><select data-bar="button_shape" style="max-width:340px"><option value="breit">Etwas breiter als hoch (Text in normaler Größe)</option><option value="wuerfel">Würfel (Breite = Höhe, Schrift wird kleiner)</option></select></div></div>
+      <div class="set"><label>Schriftgröße in den Knöpfen <span class="i" title="Größe der Knopftexte (Prüfen, Pause, Leiste …). Wirkt voll nur bei „Etwas breiter als hoch“. Bei „Würfel“ ist das nur die Höchstgröße – passt der Text nicht, wird er automatisch kleiner.">i</span></label>
+        <div class="ctl"><input type="number" min="9" max="16" step="0.5" data-bar="button_font" style="max-width:100px"> <span class="muted">px</span>
+          <span class="small muted" style="flex-basis:100%">Hinweis: Bei Knopfform „Würfel“ wird die Schrift automatisch verkleinert, damit der Text hineinpasst. Für eine größere Schrift „Etwas breiter als hoch“ wählen.</span></div></div>
+      <div class="set"><label>Beim Einklappen <span class="i" title="Was der Knopf „Einklappen“ macht: zur Mini-Leiste (eine schmale Zeile) werden oder ganz verschwinden (dann nur noch das Symbol unten rechts).">i</span></label>
+        <div class="ctl"><select data-bar="collapse_mode" style="max-width:340px"><option value="mini">Mini-Leiste (eine schmale Zeile)</option><option value="tray">Ganz ausblenden (nur Symbol unten rechts)</option></select></div></div>
+      <div class="set"><label>Platz reservieren <span class="i" title="An: Windows hält den Platz der Leiste frei, andere Fenster überdecken sie nicht (wie bei der Taskleiste). Aus: die Leiste liegt einfach über den Fenstern.">i</span></label>
+        <div class="ctl"><label class="switch"><input type="checkbox" data-bar="reserve"><span></span></label></div></div>
+      <div class="set"><label>Immer im Vordergrund</label>
+        <div class="ctl"><label class="switch"><input type="checkbox" data-bar="on_top"><span></span></label></div></div>
+    </div>
+    <div class="card">
+      <div class="set"><label>Transparenz <span class="i" title="Wie durchsichtig die Leiste ist. 0 % = ganz solide, 80 % = sehr durchsichtig. Knöpfe und Schrift werden nicht durchsichtig.">i</span></label>
+        <div class="ctl"><input type="number" min="0" max="80" step="5" data-bar="transparency" style="max-width:100px"> <span class="muted">%</span></div></div>
+      <div class="set"><label>Automatisch ausblenden <span class="i" title="Wie bei der Windows-Taskleiste: Die Leiste verschwindet und es bleibt nur eine dünne goldene Linie. Fährst du mit der Maus an diese Linie, erscheint die Leiste wieder. Dann wird kein Platz reserviert.">i</span></label>
+        <div class="ctl"><label class="switch"><input type="checkbox" data-bar="auto_hide"><span></span></label></div></div>
+      <div class="set"><label>Ausblenden nach <span class="i" title="Nur bei „Automatisch ausblenden“: so viele Sekunden, nachdem die Maus die Leiste verlassen hat.">i</span></label>
+        <div class="ctl"><input type="number" min="0" max="10" step="0.5" data-bar="auto_hide_delay" style="max-width:100px"> <span class="muted">Sek.</span></div></div>
+      <div class="set"><label>Bei Vollbild zurücktreten <span class="i" title="An: Läuft ein anderes Programm im Vollbild (Video, Spiel), tritt die Leiste dahinter. Aus: Sie bleibt auch dann im Vordergrund.">i</span></label>
+        <div class="ctl"><label class="switch"><input type="checkbox" data-bar="hide_fullscreen"><span></span></label></div></div>
+      <div class="set"><label>Versionsnummer anzeigen <span class="i" title="Zeigt die Versionsnummer klein und mittig unter den Knöpfen.">i</span></label>
+        <div class="ctl"><label class="switch"><input type="checkbox" data-bar="show_version"><span></span></label></div></div>
+      <div class="set"><label>Punkt bei „Überwachung läuft“ pulsiert <span class="i" title="Der farbige Punkt vor „Überwachung läuft“ pulsiert wie in der ABEM Vault. Aus: Er leuchtet ruhig.">i</span></label>
+        <div class="ctl"><label class="switch"><input type="checkbox" data-bar="pulse_status"><span></span></label></div></div>
+      <div class="set"><label>Punkt bei „Zuletzt geprüft“ pulsiert <span class="i" title="Die Ampel vor „Zuletzt geprüft“ (grün = alle Quellen OK, gelb = einzelne gestört, rot = viele gestört) pulsiert. Aus: Sie leuchtet ruhig.">i</span></label>
+        <div class="ctl"><label class="switch"><input type="checkbox" data-bar="pulse_sources"><span></span></label></div></div>
+      <div class="set"><label>Hinweis in der Leiste ausblenden nach <span class="i" title="Ältere Hinweise verschwinden von selbst aus der Leiste (im Programm unter „Hinweise“ bleiben sie). Einzelne Hinweise kannst du auch mit dem ✕ in der Leiste wegklicken.">i</span></label>
+        <div class="ctl"><select data-bar="hit_hours" style="max-width:300px"><option value="0">nie (wie Zeitraum bei „Hinweise“)</option><option value="6">6 Stunden</option><option value="12">12 Stunden</option><option value="24">1 Tag</option><option value="72">3 Tagen</option><option value="168">1 Woche</option></select></div></div>
+      <div class="set"><label>Mit Windows starten <span class="i" title="An: Der ARGOS-Tracker startet nach dem Anmelden bei Windows unsichtbar mit Leiste und Symbol unten rechts.">i</span></label>
+        <div class="ctl"><label class="switch"><input type="checkbox" id="autostartSw"><span></span></label> <span class="small muted" id="autostartInfo"></span></div></div>
+    </div>
+    <div class="card">
+      <h2>Reihenfolge mit anderen Leisten</h2>
+      <div class="warnbox"><b>Achtung:</b> Laufen mehrere Leisten (z. B. ABEM Vault und ARGOS-Tracker), entscheidet Windows nach der <b>Startreihenfolge</b>:
+        Wer zuerst startet, sitzt direkt über der Taskleiste – jede weitere Leiste darüber.</div>
+      <div class="set"><label>Beim Start <span class="i" title="„Über den anderen Leisten“: Beim Start mit Windows wartet der Tracker einige Sekunden, damit z. B. die Vault-Leiste zuerst ihren Platz bekommt. „Direkt über der Taskleiste“: der Tracker meldet sich sofort an.">i</span></label>
+        <div class="ctl"><select data-bar="order" style="max-width:340px"><option value="ueber">Über den anderen Leisten (Standard)</option><option value="unten">Direkt über der Taskleiste</option></select></div></div>
+      <div class="set"><label>Im laufenden Betrieb <span class="i" title="Meldet die ARGOS-Leiste bei Windows ab und gleich wieder an. Danach sitzt sie über allen anderen Leisten. Unter eine andere Leiste kommt sie nur, wenn diese sich ebenfalls neu anmeldet (z. B. die Vault neu starten).">i</span></label>
+        <div class="ctl"><button class="btn ghost sm" id="reorderBtn">Jetzt über andere Leisten setzen</button></div></div>
+    </div>
+  </section>
+
+  <!-- BLÖCKE (wie ABEM Vault) -->
+  <section id="tab-blocks" class="hidden">
+    <h1 class="page">Blöcke</h1>
+    <p class="sub">Welche Bereiche die Leiste zeigt. Ausgeschaltete Blöcke verschwinden samt Trennstrich.</p>
+    <div class="card">
+      <div class="set"><label>Logo und Name</label><div class="ctl"><label class="switch"><input type="checkbox" data-block="brand"><span></span></label></div></div>
+      <div class="set"><label>Status <span class="i" title="Pulsierender Punkt mit „Überwachung läuft“ und der Zeit der nächsten Prüfung.">i</span></label><div class="ctl"><label class="switch"><input type="checkbox" data-block="status"><span></span></label></div></div>
+      <div class="set"><label>Zuletzt geprüft + Ampel <span class="i" title="Wann zuletzt geprüft wurde, darunter die Ampel: grün = alle Quellen in Ordnung, gelb = einzelne gestört, rot = viele gestört.">i</span></label><div class="ctl"><label class="switch"><input type="checkbox" data-block="sources"><span></span></label></div></div>
+      <div class="set"><label>Neuester Hinweis</label><div class="ctl"><label class="switch"><input type="checkbox" data-block="hit"><span></span></label></div></div>
+      <div class="set"><label>Knöpfe</label><div class="ctl"><label class="switch"><input type="checkbox" data-block="buttons"><span></span></label></div></div>
+      <div class="set"><label>Knopf-Stil</label><div class="ctl"><select data-bar="button_style" style="max-width:340px"><option value="vault">Wie ABEM Vault (grau, weiße Schrift)</option><option value="gold">Gold (schwarz, Goldrand, Goldschrift)</option></select></div></div>
+      <div class="set"><label>Trennstriche</label><div class="ctl"><select data-bar="separator_style" style="max-width:340px"><option value="vault">Wie ABEM Vault (laufen spitz aus)</option><option value="gerade">Gerade</option></select></div></div>
+      <div class="set"><label>Name in der Leiste</label><div class="ctl"><select data-bar="brand_style" style="max-width:340px"><option value="vault">ARGOS / TRACKER untereinander (wie ABEM VAULT)</option><option value="lang">ARGOS-Tracker mit „Augur · Radar · …“ darunter</option></select></div></div>
+    </div>
+  </section>
+
+  <!-- ARCHIV -->
+  <section id="tab-archive" class="hidden">
+    <h1 class="page">Archiv</h1>
+    <p class="sub">Alle gesammelten Hinweise mit Volltextsuche – auch Grundstand, zu alte und Folgeartikel. Export als Tabelle (CSV, öffnet in Excel).</p>
+    <div class="flex" style="margin-bottom:10px"><input type="text" id="arcQ" placeholder="Suchen … (z. B. Singulus, SpaceX, Auftrag)" style="max-width:420px">
+      <button class="btn ghost sm" id="arcExport">Als Tabelle exportieren</button><span class="small muted" id="arcInfo"></span></div>
+    <div class="scrollx" style="max-height:calc(100vh - 260px)"><table class="stable" id="arcTable" style="min-width:1100px"></table></div>
+  </section>
+
+  <!-- SET-FILES (wie ABEM Vault) -->
+  <section id="tab-sets" class="hidden">
+    <h1 class="page">Set-Files</h1>
+    <p class="sub">3 Speicherplätze für deine Einstellungen und die Watchlist. Zugangsdaten (Telegram, E-Mail …) und Konten &amp; Links werden nie gespeichert oder überschrieben.</p>
+    <table class="vtbl" id="setsTable"></table>
+    <input type="file" id="setImport" accept=".json,application/json" style="display:none">
+    <div class="warnbox"><b>Alle Einstellungen auf Standard zurücksetzen</b><br>
+      Setzt Aussehen, Leiste, Alarme, Prüf-Takt usw. zurück. <b>Bleiben erhalten:</b> Watchlist, alle Hinweise, Zugangsdaten, Konten &amp; Links und die Set-Files.
+      <p style="margin:10px 0 0"><button class="btn danger" id="resetBtn">Alles auf Standard zurücksetzen …</button></p></div>
+  </section>
+
+  <!-- EINSTELLUNGEN -->
+  <section id="tab-settings" class="hidden">
+    <h1 class="page">Einstellungen</h1>
+    <p class="sub">Aussehen, Prüf-Takt und Zugänge.</p>
+    <div class="card">
+      <h2>Aussehen</h2>
+      <div class="theme-pick" id="themePick">
+        <button data-theme-pick="gold_violett"><div class="sw"><i style="background:#09090c"></i><i style="background:#e3b23c"></i><i style="background:#9b4dff"></i><i style="background:#30d158"></i></div><b>Schwarz · Gold · Violett</b><br><span class="small muted">Standard</span></button>
+        <button data-theme-pick="gold_grau"><div class="sw"><i style="background:#1f1f23"></i><i style="background:#e0a526"></i><i style="background:#a1a1aa"></i><i style="background:#30d158"></i></div><b>Gold · Grau</b><br><span class="small muted">wie ABEM Vault</span></button>
+        <button data-theme-pick="klassisch"><div class="sw"><i style="background:#f5f6f8"></i><i style="background:#2457d6"></i><i style="background:#ffffff"></i><i style="background:#1a9a52"></i></div><b>Klassisch hell</b><br><span class="small muted">blau-weiß</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="set"><label>Radar-Symbol animieren <span class="i" title="Das Radar oben links dreht sich. Ausschalten, wenn es stört.">i</span></label>
+        <div class="ctl"><label class="switch"><input type="checkbox" data-set="logo_animated"><span></span></label></div></div>
+      <div class="set"><label>Info-Kreise (ⓘ) <span class="i" title="Die kleinen goldenen Kreise mit „i“. Fährst du mit der Maus darüber, erscheint eine Erklärung. Du kannst sie überall, nur in der Leiste, nur in den Einstellungen oder nirgends anzeigen.">i</span></label>
+        <div class="ctl"><select data-set="info_mode" style="max-width:340px"><option value="alle">Überall anzeigen (Standard)</option><option value="leiste_aus">Nur in der Leiste ausblenden</option><option value="einst_aus">Nur in den Einstellungen ausblenden</option><option value="aus">Überall ausblenden</option></select></div></div>
+      <div class="set"><label>Logo oben links</label>
+        <div class="ctl"><button class="btn ghost sm" data-logostyle="b">B: Radar oben, Logo darunter</button>
+          <button class="btn ghost sm" data-logostyle="a">A: Logo mit Radarstrahl</button></div></div>
+      <div class="set"><label>Stecknadel „Im Vordergrund halten“ <span class="i" title="Nur im Windows-Programm, oben rechts in der Titelleiste.">i</span></label>
+        <div class="ctl"><button class="btn ghost sm" data-pinstyle="rot">📌 Rote Stecknadel</button>
+          <button class="btn ghost sm" data-pinstyle="vault">Stecknadel wie ABEM Vault</button></div></div>
+    </div>
+    <div class="card">
+      <h2>Allgemein</h2>
+      <div class="set"><label>Name des Tools</label><div class="ctl"><input type="text" data-set="app_name"></div></div>
+      <div class="set"><label>Prüfen alle … Minuten <span class="i" title="5 = sehr schnell; 60 = stündlich">i</span></label><div class="ctl"><input type="number" min="1" data-set="interval_minutes" style="max-width:120px"></div></div>
+      <div class="set"><label>Automatische Prüfung pausieren</label><div class="ctl"><label class="switch"><input type="checkbox" data-set="paused"><span></span></label></div></div>
+      <div class="set"><label>Kontakt-E-Mail für die SEC <span class="i" title="Die US-Börsenaufsicht verlangt bei automatischen Abrufen eine Kontaktadresse. Sie geht nur an sec.gov.">i</span></label><div class="ctl"><input type="text" data-set="sec_contact" placeholder="deine@email.de"></div></div>
+      <div class="set"><label>X-API Bearer-Token <span class="i" title="Nur für die Quelle 'X-Posts von @elonmusk' (kostenpflichtig). Ohne Token bleibt sie aus.">i</span></label><div class="ctl"><input type="password" data-set="x_bearer_token" autocomplete="off"></div></div>
+      <p><button class="btn" data-save>Speichern</button></p>
+    </div>
+    <div class="card">
+      <h2>Einrichtungsassistent</h2>
+      <p class="small muted" style="margin-top:0">Die Ersteinrichtung vom ersten Start (SEC-E-Mail, Telegram, Leiste, Mit Windows starten) noch einmal durchgehen – z. B. wenn du dort etwas übersprungen hast. Bereits eingetragene Werte bleiben erhalten.</p>
+      <p><button class="btn" data-opensetup>Einrichtungsassistent erneut starten</button></p>
+    </div>
+    <div class="card">
+      <h2>Geschichten-Filter</h2>
+      <p class="small muted" style="margin-top:0">Erkennt neue Artikel über eine Geschichte, die schon bekannt ist (z. B. „Hinterwäldler-Zeitung“ berichtet zwei Wochen später über den Singulus-Auftrag). Solche Folgeartikel lösen keinen Alarm aus. Bei jedem Hinweis gibt es außerdem „Genau prüfen“ (sucht die erste Meldung zur Geschichte) und „Thema stummschalten“.</p>
+      <div class="set"><label>Folgeartikel erkennen</label><div class="ctl"><label class="switch"><input type="checkbox" data-set="story_filter"><span></span></label></div></div>
+      <div class="set"><label>Vergleichen mit Hinweisen der letzten <span class="i" title="So weit zurück schaut der Filter, ob dieselbe Geschichte schon da war.">i</span></label><div class="ctl"><input type="number" min="7" max="365" data-set="story_days" style="max-width:100px"> <span class="muted">Tage</span></div></div>
+      <div class="set"><label>Stummgeschaltete Themen</label><div class="ctl" id="mutedList" style="flex-direction:column;align-items:flex-start"></div></div>
+      <p><button class="btn" data-save>Speichern</button></p>
+    </div>
+  </section>
+
+  <!-- HANDBUCH -->
+  <section id="tab-help" class="hidden">
+    <h1 class="page">Handbuch</h1>
+    <div class="hbBtns">
+      <button class="btn ghost sm" onclick="showTab('about')">Über ARGOS-Tracker</button>
+      <button class="btn ghost sm" onclick="document.querySelector('[data-logo=big]').click()">Logo groß ansehen</button>
+      <button class="btn ghost sm" onclick="showTab('changes')">Änderungen</button>
+      <button class="btn ghost sm" onclick="showTab('planned')">Geplant</button>
+      <a class="btn ghost sm" href="https://github.com/VrilyaSSLuxion" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn ghost sm" href="https://vrilyassluxion.github.io" target="_blank" rel="noopener">Webseite</a>
+    </div>
+    <div class="card">
+      <h2>Erste Schritte</h2>
+      <p><button class="btn ghost sm" data-opensetup>Einrichtungsassistent erneut starten</button></p>
+      <ol class="steps">
+        <li><b>Kontakt-E-Mail für die SEC</b> eintragen (Einstellungen → Allgemein). Eine Zweitadresse reicht – es kommt keine Post.</li>
+        <li><b>Telegram einrichten</b> (Benachrichtigungen): Bot bei @BotFather anlegen, Token einfügen, „Chat-ID automatisch holen“, „Test senden“.</li>
+        <li><b>Watchlist</b> prüfen: Elon Musk ist an; weitere Personen/Firmen per Schalter oder „Person oder Firma hinzufügen“.</li>
+        <li><b>Leiste</b> einstellen (Reiter Leiste und Blöcke). Laufen mehrere Leisten, gilt: <b>wer zuerst startet, sitzt unten</b> – siehe Reiter Leiste → Reihenfolge.</li>
+        <li><b>Zeitraum</b> bei den Hinweisen wählen (Standard 3 Tage) und den <b>Geschichten-Filter</b> anlassen.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>So funktioniert es</h2>
+      <ol>
+        <li>Das Programm prüft im Hintergrund alle paar Minuten die Quellen deiner aktiven Watchlist-Einträge.</li>
+        <li>Beim <b>ersten Abruf</b> einer Quelle wird nur der aktuelle Stand gemerkt (kein Alarm).</li>
+        <li>Danach erscheint jede <b>neue</b> Meldung unter „Hinweise“: mit Firma, Ticker, ISIN/WKN, Börsenplätzen und Links. Gleichzeitig ertönt dein Alarmton und die Nachricht geht an Telegram/E-Mail/ntfy.</li>
+        <li>Die schnellste Quelle sind <b>Pflichtmitteilungen</b>: Singulus/SpaceX kam am 10.11.2026 um <b>19:51 Uhr</b> als Ad-hoc-Mitteilung, am nächsten Tag hatte sich die Aktie verdoppelt.</li>
+        <li>Fenster schließen (✕) ist in Ordnung – das Programm läuft unten rechts neben der Uhr weiter. Ganz beenden: „Programm beenden“ links unten oder Rechtsklick auf das Symbol → Beenden.</li>
+        <li>Fenster <b>verschieben</b>: Titelleiste gedrückt halten. <b>Größe ändern</b>: an einem Rand oder einer Ecke ziehen. Doppelklick auf die Titelleiste = maximieren.</li>
+        <li><b>Folgeartikel</b> (neue Artikel über eine schon bekannte Geschichte) lösen keinen Alarm aus. Unsicher? Beim Hinweis auf <b>„Genau prüfen“</b> klicken – das Programm sucht die erste Meldung zur Geschichte.</li>
+      </ol>
+      <h2>Quellen-Typen</h2>
+      <ul class="small">
+        <li><b>Ad-hoc DE</b>: alle deutschen Ad-hoc-Pflichtmitteilungen, gefiltert nach Stichwörtern (mit ISIN).</li>
+        <li><b>US-Presse</b>: Pressemitteilungen über PR Newswire, gefiltert nach Stichwörtern.</li>
+        <li><b>SEC Volltext</b>: US-Pflichtmeldungen aller Firmen, in denen ein Begriff vorkommt (letzte 14 Tage).</li>
+        <li><b>SEC Firma/Person</b>: alle Meldungen einer bestimmten Firma oder Person (CIK-Nummer).</li>
+        <li><b>Google News</b>: Nachrichtensuche – meist später als Pflichtmitteilungen.</li>
+        <li><b>Webseite</b> / <b>RSS-Feed</b>: jede Presse-/IR-Seite oder jeder Feed (z. B. aus RSS.app).</li>
+        <li><b>X-Posts</b>: nur mit kostenpflichtigem X-API-Zugang.</li>
+      </ul>
+      <h2>Wo kaufen?</h2>
+      <p class="small">Jeder Hinweis nennt ISIN und WKN. Damit findest du die Aktie bei jedem Broker (Trade Republic, Scalable Capital, comdirect, ING, Consorsbank, flatex …). Bison handelt nur Kryptowährungen. Börsenplätze in Deutschland: Xetra, Tradegate, Börse Frankfurt, Lang &amp; Schwarz, gettex.</p>
+      <p class="muted small">Nur öffentliche Informationen. Keine Anlageberatung. Daten liegen im Ordner „daten“.</p>
+    </div>
+  </section>
+  <!-- ÄHNLICHE PROGRAMME -->
+  <section id="tab-similar" class="hidden">
+    <h1 class="page">Ähnliche Programme</h1>
+    <p class="sub" id="simStand"></p>
+    <div class="flex" style="margin-bottom:12px">
+      <button class="btn sm" data-simview="programme">Programme</button>
+      <button class="btn sm ghost" data-simview="fahrplan">Funktions-Fahrplan</button>
+      <div class="spacer"></div>
+      <select id="simArt" style="max-width:200px"><option value="">Alle Arten</option><option value="Open Source">Open Source</option><option value="Kostenlos">Kostenlos</option><option value="Freemium">Freemium</option><option value="Kostenpflichtig">Kostenpflichtig</option></select>
+      <input type="text" id="simQ" placeholder="Suchen …" style="max-width:220px">
+    </div>
+    <div class="scrollx"><table class="stable" id="simTable"></table></div>
+    <p class="muted small">Gleicher Inhalt wie <b>Aehnliche_Programme_Vergleich.xlsx</b> im Programmordner.</p>
+  </section>
+
+  <!-- PROGRAMMNAME -->
+  <section id="tab-names" class="hidden">
+    <h1 class="page">Programmname</h1>
+    <p class="sub" id="namesHint"></p>
+    <div class="flex" style="gap:18px;margin-bottom:16px">
+      <img src="/logo.svg" alt="ARGOS-Logo" width="150" height="150">
+      <div class="small muted" style="max-width:520px">Das Symbol stammt aus der ABEM Vault. Geändert wurde nur die Schrift: oben „TRACKER“, unten „ARGOS“, im inneren Ring
+        „AUGUR · RADAR · GOLD · OMEN · SIGNAL“.</div>
+    </div>
+    <div id="names"></div>
+  </section>
+
+  <!-- KONTEN & LINKS (wie ABEM Vault) -->
+  <section id="tab-links" class="hidden">
+    <h1 class="page">Konten &amp; Links</h1>
+    <p class="sub">Deine öffentlichen Profile, wie in der ABEM Vault. Nur Adressen, keine Passwörter. Ein Klick auf „Öffnen“ öffnet die Seite im Browser.</p>
+    <div class="card" id="linkList"></div>
+    <p><button class="btn" id="saveLinks">Speichern</button></p>
+  </section>
+
+  <!-- LOGO -->
+  <section id="tab-logo" class="hidden">
+    <h1 class="page">Logo</h1>
+    <p class="sub">ARGOS-Tracker · Augur · Radar · Gold · Omen · Signal. Symbol aus der ABEM Vault.</p>
+    <div class="card" style="text-align:center">
+      <img src="/logo.svg" alt="ARGOS-Logo groß" style="width:min(520px,90%);height:auto">
+    </div>
+  </section>
+
+  <!-- ÜBER ARGOS-TRACKER -->
+  <section id="tab-about" class="hidden about">
+    <div class="flex" style="gap:20px;align-items:flex-start;margin-bottom:8px">
+      <img src="/logo.svg" alt="ARGOS-Logo" width="130" height="130">
+      <div style="flex:1;min-width:260px">
+        <h1 class="page" style="font-size:26px">Über ARGOS-Tracker</h1>
+        <p style="margin:2px 0;color:var(--violet-2);font-weight:700">Augur · Radar · Gold · Omen · Signal</p>
+        <p class="muted" style="margin:2px 0">ehemals „Elon Musk Tracker“ · <span class="verText"></span></p>
+        <p class="muted small" style="margin:6px 0 0">Idee: VrilyaSS · umgesetzt mit Claude (Anthropic) · Symbol aus der ABEM Vault</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Worum es geht – in einem Satz</h2>
+      <p>Der ARGOS-Tracker durchsucht alle paar Minuten öffentliche Quellen nach Signalen, die eine Aktie bewegen können –
+        und meldet sie dir, <b>bevor</b> die breite Masse davon erfährt, also bevor es abends in der Tagesschau läuft oder
+        am nächsten Tag in der Zeitung steht.</p>
+    </div>
+
+    <div class="card">
+      <h2>Wie die Idee entstanden ist</h2>
+      <p>Am <b>Dienstag, 10. November 2026</b> um <b>19:51 Uhr</b> veröffentlichte die deutsche Firma <b>Singulus Technologies</b>
+        (Kahl am Main; ISIN DE000A1681X5, WKN A1681X, Ticker SNG.DE) eine Pflichtmitteilung, eine sogenannte Ad-hoc-Meldung:
+        <i>„Großauftrag von SpaceX für Produktionsanlagen zur Herstellung fortschrittlicher HJT-Solarzellen“</i> – Wert über 60 Millionen Euro,
+        weitere Anlagen im Rahmen einer strategischen Partnerschaft geplant.</p>
+      <p>Die Börse Xetra hatte da schon geschlossen. Die Aktie stand bei rund <b>12,70 €</b>. Am nächsten Tag, dem 11. November,
+        schloss sie bei rund <b>26,50 €</b> – ein Plus von etwa <b>109 Prozent an einem einzigen Tag</b>. Die breite Berichterstattung
+        (Nachrichtenportale, Zeitungen, Fernsehen) folgte erst am 11. und 12. November.</p>
+      <p>Wir haben davon erst später erfahren, als der Kurs schon nach oben geschossen war – und uns geärgert. Denn die Information
+        war <b>öffentlich</b>: Sie stand am Vorabend für jeden lesbar im Netz. Man hätte sie nur rechtzeitig finden müssen.</p>
+      <p>Genau daraus ist die Idee entstanden: ein Werkzeug, das <b>alle paar Minuten das Internet durchforstet</b> und sofort Alarm gibt,
+        wenn etwas Neues auftaucht – damit man seinen Zug machen kann, solange die breite Masse noch nicht weiß, was los ist.</p>
+      <p class="small muted">Ein zweites Beispiel aus der Rücksuche: Am 24. Juni 2026 meldete Sunrun (Ticker RUN) eine Partnerschaft mit
+        <b>Tesla</b> für ein virtuelles Kraftwerk mit über 16 Gigawatt – die Aktie stieg am selben Tag um rund 25 Prozent.</p>
+    </div>
+
+    <div class="card">
+      <h2>Was der ARGOS-Tracker erkennen soll</h2>
+      <ul>
+        <li><b>Aufträge und Partnerschaften</b>: Eine Firma meldet einen Auftrag von SpaceX, Tesla, xAI, Neuralink, Starlink, der Boring Company …</li>
+        <li><b>Erste Gerüchte und Gespräche</b>: z. B. SpaceX sucht einen neuen Lieferanten für Solarzellen, und fünf Firmen sind im Gespräch –
+          dann sollen alle Spuren gesammelt werden, die zeigen, wo wahrscheinlich investiert wird.</li>
+        <li><b>Insider- und Beteiligungsmeldungen</b>: Wer kauft oder verkauft Aktien? (z. B. Elon Musk persönlich, Berkshire Hathaway / Warren Buffett)</li>
+        <li><b>Politiker-Käufe</b> (geplant): US-Abgeordnete müssen Aktienkäufe melden. Kaufen mehrere Politiker kurz hintereinander dieselbe Aktie,
+          soll ein Gruppen-Signal kommen. Mit der Zeit entsteht eine Trefferquote pro Person – wer liegt oft richtig, wer selten?
+          <span class="muted">Wichtig: Politiker dürfen Käufe bis zu 45 Tage später melden. Das sind also Nachzieh-Signale, keine Frühwarnung.</span></li>
+        <li><b>Ungewöhnliches Handelsvolumen</b> (geplant): Bei Singulus wurden schon vor der Meldung rund 134.000 statt üblicher ~27.600 Aktien gehandelt – etwa das Fünffache.</li>
+        <li><b>Google-Suchtrends</b> (geplant): Wird ein Firmenname plötzlich viel öfter gesucht, ist das ein weiteres Signal – und eine Stimmungsanzeige für den Markt.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Das Ziel: alles in einem Programm</h2>
+      <p>Es gibt schon viele Programme, die einen Teil davon können – kostenlose Open-Source-Werkzeuge, Webseiten und teure Abos
+        (siehe Reiter <b>„Ähnliche Programme“</b>: 32 Programme im Vergleich). Jedes kann etwas anderes: das eine überwacht SEC-Meldungen,
+        das andere Politiker, das dritte Nachrichten, das vierte Kurse.</p>
+      <p>Der ARGOS-Tracker soll <b>die Funktionen all dieser Programme in einem einzigen Werkzeug vereinen</b> – einfach zu bedienen,
+        ohne Programmierkenntnisse, kostenlos – und Schritt für Schritt mit jeder Version erweitert werden.
+        Was schon fertig ist und was noch kommt, steht im Reiter <b>„Geplant“</b>.</p>
+    </div>
+
+    <div class="card">
+      <h2>Die Quellen – was, wo, wie oft</h2>
+      <p class="small muted">Geprüft wird automatisch alle <b>5 Minuten</b> (einstellbar unter Einstellungen, im Windows-Programm ab 1 Minute).
+        Beim ersten Abruf merkt sich jede Quelle nur den aktuellen Stand; Alarm gibt es ab der nächsten neuen Meldung.</p>
+      <table class="ptable">
+        <tr><th>Quelle</th><th>Was wird abgefragt</th><th>Woher</th><th>Tempo</th></tr>
+        <tr><td>Deutsche Ad-hoc-Mitteilungen</td><td>Alle Pflichtmitteilungen deutscher Börsenfirmen (EQS, PTA, DGAP …) – gefiltert nach deinen Stichwörtern wie „SpaceX“, „Tesla“, „Musk“; inkl. ISIN</td><td>RSS-Feed von finanznachrichten.de</td><td>sehr früh – im Singulus-Fall die erste Quelle</td></tr>
+        <tr><td>SEC-Volltextsuche</td><td>US-Pflichtmeldungen (8-K) <b>aller</b> US-Firmen, in denen z. B. „SpaceX“ vorkommt (letzte 14 Tage)</td><td>efts.sec.gov (US-Börsenaufsicht)</td><td>früh</td></tr>
+        <tr><td>SEC-Meldungen je Firma/Person</td><td>SpaceX, Tesla, Elon Musk persönlich (Insider-Käufe Form 4, Beteiligungen 13D/13G, Berichte); vorbereitet: Berkshire Hathaway, Alphabet</td><td>sec.gov EDGAR</td><td>früh</td></tr>
+        <tr><td>US-Pressemitteilungen</td><td>Pressemitteilungen von US-Firmen – gefiltert nach Stichwörtern</td><td>PR Newswire (RSS)</td><td>früh</td></tr>
+        <tr><td>Google News</td><td>Nachrichtensuchen, z. B. „SpaceX Auftrag“, „SpaceX contract / order“, „Tesla partnership“</td><td>news.google.com (RSS)</td><td>etwas später – zur Bestätigung</td></tr>
+        <tr><td>X-Posts von Elon Musk</td><td>Neue Posts von @elonmusk</td><td>X-API (kostenpflichtig, vorbereitet, aus)</td><td>sehr früh</td></tr>
+        <tr><td>Aktien-Infos</td><td>Zu jedem Treffer: Firma, Ticker, ISIN, WKN, Börsenplätze, Links zu Börse Frankfurt, onvista, finanzen.net, Yahoo Finance</td><td>Yahoo-Finance-Suche, finanznachrichten.de</td><td>beim Treffer</td></tr>
+      </table>
+      <p class="small muted">Eigene Quellen kannst du in der Watchlist hinzufügen: weitere Webseiten (z. B. Presse- oder IR-Seiten), RSS-Feeds, Google-News-Suchen und SEC-Firmen.</p>
+    </div>
+
+    <div class="card">
+      <h2>So meldet sich der ARGOS-Tracker</h2>
+      <ul>
+        <li><b>Am PC:</b> Alarmton (mitgeliefert oder eigene MP3/WAV/OGG), Dauer einstellbar bis „dauerhaft“, Meldung im Programm und als Windows-Benachrichtigung.</li>
+        <li><b>Am Handy:</b> per Telegram, E-Mail oder ntfy – mit anklickbaren Links direkt zur Originalmeldung und zu den Börsenseiten.</li>
+        <li><b>Im Programm:</b> Reiter „Hinweise“ mit allen Treffern, Ticker, ISIN, WKN und Links.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Wohin die Reise geht</h2>
+      <ul>
+        <li>Windows-Programm mit Installer ✔ · Leiste über der Windows-Taskleiste wie bei der ABEM Vault (geplant)</li>
+        <li>Eigene Seite auf <b>vrilyassluxion.github.io</b> neben Fear-and-Greed-Index und Heatmap – läuft rund um die Uhr, auch wenn der PC aus ist, und funktioniert auf Mac, iPhone und Android im Browser</li>
+        <li>Politiker-Tracking mit Gruppen-Signal und Trefferquote, Volumen-Alarm, Google-Suchtrends</li>
+        <li>Später: Mac-App, eigene Android-App, iPhone-App, weitere Sprachen</li>
+      </ul>
+    </div>
+
+    <div class="card en-only notr">
+      <h2>The name</h2>
+      <p><b>ARGOS-Tracker</b> stands for <b>A</b>ugur · <b>R</b>adar · <b>G</b>old · <b>O</b>men · <b>S</b>ignal – Latin and English mixed, like ABEM Vault:</p>
+      <ul><li><b>Augur</b> (Latin “seer”) – reads the signs before others see them.</li><li><b>Radar</b> – scans its surroundings all the time and reports every new object.</li>
+        <li><b>Gold</b> – the goal: spot value while it is still cheap.</li><li><b>Omen</b> (Latin “sign”) – the first report that shows what is coming.</li><li><b>Signal</b> – the clear hint you can act on.</li></ul>
+      <p><b>Argos</b> is also the hundred-eyed guardian of Greek myth who never closes all his eyes at once – just like the tracker watching around the clock.</p>
+      <h2>The layers – from back to front</h2>
+      <p>The symbol comes from ABEM Vault and has the same meaning:</p>
+      <ol><li><b>Flower of Life</b> in <b>violet</b> – the colour of the violet flame of <b>Saint Germain</b>, the ascended master; the tone follows Cooler Master purple (#84329B).</li>
+        <li><b>Pentagram</b> in <b>white</b> – shaped after the seal from <b>Hellsing</b> (Alucard). There it is red; here deliberately <b>white</b> (white magic), placed <b>between</b> the Flower of Life and the transmutation circle so its dark side is enclosed from both sides.</li>
+        <li><b>Transmutation circle</b> in <b>red</b> – from <b>Fullmetal Alchemist</b>: the <b>blood seal</b> Edward Elric used to bind his brother Alphonse's soul to the armour. It turns everything before it into the cross.</li>
+        <li><b>The golden cross</b> – the cross of <b>Jesus Christ</b> stands above everything. The gold is the gold of alchemy: the goal of every transformation.</li>
+        <li><b>The sign in the centre</b> – the alchemical sign <b>circle – triangle – square – circle</b> (“squaring the circle”) with the <b>red stone</b>: the <b>philosopher's stone</b>. Large and faint, it is also the <b>background</b> on every page.</li></ol>
+      <h2>The colours – read from outside in</h2>
+      <p>From outside in, the colours follow the stages of the alchemical great work: <b>black</b> (nigredo – dissolution) → <b>white</b> (albedo – purification) → <b>yellow/gold</b> (citrinitas – awakening) → <b>red</b> (rubedo – completion, the philosopher's stone).</p>
+      <ul><li><b>Gold</b> – the coin rim and the cross.</li><li><b>Dark blood red #9c0f1c</b> – the outer ring of the transmutation circle (Edward's blood seal).</li>
+        <li><b>Crimson #DC143C</b> – the translucent star; the name recalls the <b>Crimson Demons</b> from <b>KonoSuba</b> (Megumin's clan).</li><li><b>White</b> – the pentagram and the ring with the wide, even gaps.</li><li><b>Violet</b> – the Flower of Life (Saint Germain).</li></ul>
+      <h2>The coin and the radar</h2>
+      <p>Outside a <b>golden coin rim</b>. Top and bottom read <b>ARGOS-TRACKER</b> – in the same font size as CLAUDE and ABEMV on the Vault. The inner ring shows the words <b>AUGUR · RADAR · GOLD · OMEN · SIGNAL</b> a little smaller. Next to it the <b>radar</b> turns in gold and violet: it stands for constantly scanning the sources.</p>
+    </div>
+    <div class="card de-only" id="logoMeaning">
+      <h2>Der Name</h2>
+      <p><b>ARGOS-Tracker</b> steht für <b>A</b>ugur · <b>R</b>adar · <b>G</b>old · <b>O</b>men · <b>S</b>ignal – gebildet wie bei der ABEM Vault aus Latein und Englisch:</p>
+      <ul>
+        <li><b>Augur</b> (lateinisch „Zeichendeuter, Seher“) – liest die Vorzeichen, bevor andere sie sehen.</li>
+        <li><b>Radar</b> – tastet ständig die Umgebung ab und meldet jedes neue Objekt.</li>
+        <li><b>Gold</b> – das Ziel: Wert erkennen, solange er noch günstig ist.</li>
+        <li><b>Omen</b> (lateinisch „Vorzeichen“) – die erste Meldung, die zeigt, was kommt.</li>
+        <li><b>Signal</b> – der klare Hinweis, auf den man handeln kann.</li>
+      </ul>
+      <p><b>Argos</b> ist außerdem der hundertäugige Wächter der griechischen Sage, der nie alle Augen zugleich schließt – genau wie der Tracker, der rund um die Uhr wacht.</p>
+      <h2>Der Aufbau – von hinten nach vorn</h2>
+      <p>Das Symbol stammt aus der ABEM Vault und hat dieselbe Bedeutung:</p>
+      <ol>
+        <li><b>Blume des Lebens</b> in <b>Violett</b> – die Farbe der violetten Flamme von <b>Saint Germain</b>, dem aufgestiegenen Meister. Der Ton ist an das Cooler-Master-Lila (#84329B) angelehnt.</li>
+        <li><b>Pentagramm</b> in <b>Weiß</b> – die Form stammt vom Siegel aus <b>Hellsing</b> (Alucard). Dort ist es rot; hier ist es bewusst <b>weiß</b> (weiße Magie). Es liegt mit Absicht <b>zwischen</b> der Blume des Lebens und dem Transmutationskreis: So wird seine dunkle Seite von beiden Seiten eingeschlossen und aufgehoben – und durch das Weiß ein zweites Mal.</li>
+        <li><b>Transmutationskreis</b> in <b>Rot</b> – aus <b>Fullmetal Alchemist</b>: das <b>Blutsiegel</b>, mit dem Edward Elric die Seele seines Bruders Alphonse an die Rüstung gebunden hat. Er steht darüber, damit alles Vorherige verwandelt wird – in das Kreuz.</li>
+        <li><b>Das goldene Kreuz</b> – das Kreuz von <b>Jesus Christus</b> steht über allem. Das Gold ist das Gold der Alchemie: das Ziel jeder Verwandlung.</li>
+        <li><b>Das Zeichen in der Mitte</b> – das alchemistische Zeichen <b>Kreis – Dreieck – Quadrat – Kreis</b> (die „Quadratur des Kreises“) mit dem <b>roten Stein</b>: der <b>Stein der Weisen</b>. Dieses Zeichen ist groß und blass auch der <b>Hintergrund</b> in allen Seiten.</li>
+      </ol>
+      <h2>Die Farben – von außen nach innen gelesen</h2>
+      <p>Von außen nach innen folgen die Farben den Stufen der alchemistischen Verwandlung, dem „großen Werk“: <b>Schwarz</b> (Nigredo – Auflösung) → <b>Weiß</b> (Albedo – Reinigung) → <b>Gelb/Gold</b> (Citrinitas – Erwachen) → <b>Rot</b> (Rubedo – Vollendung, der Stein der Weisen).</p>
+      <ul>
+        <li><b>Gold</b> – der Münzrand außen und das Kreuz (Gold statt Gelb).</li>
+        <li><b>Dunkles Blutrot #9c0f1c</b> – der deckende Außenkreis des Transmutationskreises (Edwards Blutsiegel).</li>
+        <li><b>Crimson #DC143C</b> – der durchscheinende Stern; der Name „Crimson“ erinnert an die <b>Crimson-Magier</b> aus <b>KonoSuba</b> (Megumins Clan).</li>
+        <li><b>Weiß</b> – das Pentagramm und der Ring mit den breiten, gleichen Lücken.</li>
+        <li><b>Violett</b> – die Blume des Lebens (Saint Germain).</li>
+      </ul>
+      <h2>Die Münze und der Radar</h2>
+      <p>Außen ein <b>goldener Münzrand</b>. Oben und unten steht <b>ARGOS-TRACKER</b> – in derselben Schriftgröße wie CLAUDE und ABEMV bei der Vault. Im inneren Ring stehen etwas kleiner die ausgeschriebenen Wörter <b>AUGUR · RADAR · GOLD · OMEN · SIGNAL</b>.
+        Links daneben dreht sich der <b>Radar</b> in Gold und Violett: Er steht für das ständige Abtasten der Quellen.</p>
+    </div>
+
+    <div class="card">
+      <h2>Grundsätze</h2>
+      <ul class="small">
+        <li><b>Nur öffentliche Informationen</b>: Pflichtmitteilungen, Behördenmeldungen, Pressemitteilungen, Nachrichten, öffentliche Posts.</li>
+        <li><b>Keine Überwachung von Privatpersonen</b>: keine privaten Daten, kein Standort, keine Fotos, keine privaten Chats.</li>
+        <li><b>Keine Anlageberatung</b>: Der ARGOS-Tracker liefert Hinweise. Jede Entscheidung triffst du selbst und auf eigene Verantwortung.</li>
+        <li><b>Alles bleibt bei dir</b>: Einstellungen und Hinweise liegen im Ordner „daten“ auf deinem PC. Zugangsdaten (z. B. Telegram) werden nirgends veröffentlicht.</li>
+      </ul>
+      <p class="muted small" style="margin-bottom:0">ARGOS-Tracker · <span class="verText"></span> · Argos ist der hundertäugige Wächter der griechischen Sage, der nie alle Augen zugleich schließt.</p>
+    </div>
+  </section>
+
+  <!-- ÄNDERUNGEN (wie ABEM Vault) -->
+  <section id="tab-changes" class="hidden">
+    <h1 class="page">Änderungen</h1>
+    <p class="sub">Was sich in jeder Version des ARGOS-Trackers geändert hat. Neueste Version zuerst.</p>
+    <div id="changesList"></div>
+  </section>
+
+  <!-- GEPLANT -->
+  <section id="tab-planned" class="hidden">
+    <h1 class="page">Geplant für später</h1>
+    <p class="sub">Was schon geplant, aber noch nicht gebaut ist. Die Liste steht auch in <b>GEPLANT.md</b> im Programmordner.
+      Ändern bitte in <b>app/geplant.json</b>. Daraus entstehen beim Start automatisch dieser Reiter und GEPLANT.md.</p>
+    <div class="flex" id="planFilter" style="margin-bottom:12px"></div>
+    <div id="planned"></div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<!-- Fensterränder zum Größe-Ändern (nur Windows-Programm) -->
+<div class="rz l" data-rz="left"></div><div class="rz r" data-rz="right"></div><div class="rz t" data-rz="top"></div><div class="rz b" data-rz="bottom"></div>
+<div class="rz tl" data-rz="topleft"></div><div class="rz tr" data-rz="topright"></div><div class="rz bl" data-rz="bottomleft"></div><div class="rz br" data-rz="bottomright"></div>
+<div id="tipbox"></div>
+<!-- Ersteinrichtung beim ersten Start (wie ABEM Vault) -->
+<div id="setup" class="hidden"><div class="box">
+  <div class="steps"><i></i><i></i><i></i><i></i></div>
+  <div id="setupBody"></div>
+  <div class="flex" style="margin-top:16px"><button class="btn ghost" id="setupClose">Assistent beenden</button><button class="btn ghost" id="setupSkip">Schritt überspringen</button><div class="spacer"></div>
+    <button class="btn ghost" id="setupBack">◀ Zurück</button><button class="btn" id="setupNext">Weiter ▶</button></div>
+</div></div>
+<img class="wm" src="/zeichen.svg" alt="">
+<div class="logoMenu hidden" id="logoMenu">
+  <div data-logo="big"><img src="/logo.svg" alt="">Logo groß ansehen</div>
+  <div data-logo="sign"><img src="/zeichen.svg" alt="">Hintergrund-Zeichen groß ansehen</div>
+  <div data-logo="meaning"><img src="/logo.svg" alt="">Bedeutung von Logo und Farben</div>
+</div>
+<div class="logoOverlay hidden" id="logoOverlay"><img id="logoOverlayImg" src="/logo.svg" alt=""><button class="btn" id="logoClose">Schließen</button></div>
+<!-- Goldrahmen ums Fenster (wie ABEM Vault) -->
+<div id="frame"></div>
+<!-- Alarm-Meldung -->
+<div id="alarmBanner" class="hidden">
+  <span style="font-size:20px">🚨</span><b id="alarmMsg" style="flex:1"></b>
+  <button class="btn sm" onclick="showTab('hits')">Ansehen</button>
+  <button class="btn danger sm" onclick="api('/api/stop-alarm',{});argosStop()">■ Jetzt stoppen</button>
+</div>
+<!-- Hinweis beim Schließen (Windows-Programm) -->
+<div id="closeDlg" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:grid;place-items:center">
+  <div class="card" style="max-width:480px;border-color:var(--gold);box-shadow:var(--glow);margin:16px">
+    <h2>Fenster schließen?</h2>
+    <p>Der ARGOS-Tracker <b>läuft im Hintergrund weiter</b> und meldet neue Hinweise wie gewohnt.
+      Du findest ihn unten rechts neben der Uhr (Symbol ARGOS, evtl. hinter dem kleinen Pfeil ^).</p>
+    <p class="small muted">Ganz beenden: hier „Programm ganz beenden“ – oder Rechtsklick auf das Symbol unten rechts → Beenden.</p>
+    <p><label class="small"><input type="checkbox" id="cdNoAsk"> Nicht mehr fragen</label></p>
+    <div class="flex"><button class="btn" id="cdHide">Nur Fenster schließen</button>
+      <button class="btn danger" id="cdQuit">Programm ganz beenden</button>
+      <button class="btn ghost" id="cdCancel">Abbrechen</button></div>
+  </div>
+</div>
+
+<script>
+const TYPES = {
+  adhoc_de:{name:"Ad-hoc DE (Stichwörter)", fields:[]},
+  press_us:{name:"US-Presse (Stichwörter)", fields:[]},
+  google_news:{name:"Google News Suche", fields:[["query","Suchbegriffe","z. B. SpaceX Auftrag"]]},
+  sec_fulltext:{name:"SEC Volltext (alle US-Firmen)", fields:[["query","Begriff","\"SpaceX\""],["forms","Formulare (leer = alle)","8-K"]]},
+  sec_company:{name:"SEC Firma/Person (CIK)", fields:[["cik","CIK-Nummer","0001318605"],["ticker","Ticker (optional)","TSLA"]]},
+  webpage:{name:"Webseite beobachten", fields:[["url","Adresse","https://..."]]},
+  rss:{name:"RSS-Feed", fields:[["url","Feed-Adresse","https://..."]]},
+  x_user:{name:"X-Posts (kostenpflichtig)", fields:[["username","X-Name","elonmusk"]]},
+};
+let state=null, entities=[], SOUNDS=[];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"#";
+function toast(t){const e=$("#toast");e.textContent=(typeof tr==="function"?tr(t):t);e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3200)}
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json(); if(!r.ok) throw new Error(j.error||r.status); return j;
+}
+const fmt=s=>{if(!s)return"";const d=new Date(s);return isNaN(d)?s:d.toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})};
+const urlTheme=new URLSearchParams(location.search).get("theme");
+function applyTheme(t){document.documentElement.dataset.theme=urlTheme||t||"gold_violett";
+  $$("[data-theme-pick]").forEach(b=>b.classList.toggle("on",b.dataset.themePick===document.documentElement.dataset.theme))}
+
+function showTab(t){
+  $$(".navbtn").forEach(x=>x.classList.toggle("on",x.dataset.tab===t));
+  $$("main>section").forEach(s=>s.classList.toggle("hidden",s.id!=="tab-"+t));
+  document.body.classList.toggle("wide",t==="similar"||t==="archive");
+  if(t==="archive"&&typeof loadArchive==="function") loadArchive();
+  if((t==="sets"||t==="bar")&&typeof loadSets==="function") loadSets();
+  try{localStorage.setItem("tab",t)}catch(e){}
+}
+$$(".navbtn").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+{const t=new URLSearchParams(location.search).get("tab");let saved=null;try{saved=localStorage.getItem("tab")}catch(e){} if(t||saved)showTab(t||saved)}
+
+async function loadState(full){
+  state=await api("/api/state"); SOUNDS=state.sounds||[];
+  const s=state.config.settings, st=state.status;
+  applyTheme(s.theme);
+  document.documentElement.classList.toggle("anim", s.logo_animated!==false);
+  document.documentElement.classList.toggle("noinfo", s.info_mode==="aus"||s.info_mode==="einst_aus");
+  if(full){ renderMuted(); $$("[data-block]").forEach(el=>el.checked=((s.bar||{}).blocks||{})[el.dataset.block]!==false);
+    if(typeof renderBar==="function") renderBar(); if(!window.__setupChecked){window.__setupChecked=1;maybeSetup()} }
+  const ls=new URLSearchParams(location.search).get("logo")||s.logo_style||"b";
+  document.documentElement.classList.toggle("style-a", ls==="a");
+  $$("[data-logostyle]").forEach(b=>b.classList.toggle("on",b.dataset.logostyle===ls));
+  const ps=s.pin_style||"rot";
+  document.documentElement.classList.toggle("pin-vault", ps==="vault");
+  $$("[data-pinstyle]").forEach(b=>b.classList.toggle("on",b.dataset.pinstyle===ps));
+  $("#appName").textContent=s.app_name||"Frühwarnsystem"; document.title=s.app_name||"Frühwarnsystem";
+  const res=st.last_result||"", pill=$("#statusPill");
+  if(st.running){pill.className="pill warn";pill.textContent="Prüfe gerade"}
+  else if(res.startsWith("Achtung")){pill.className="pill bad";pill.textContent="Neue Hinweise"}
+  else if(s.paused){pill.className="pill warn";pill.textContent="Pausiert"}
+  else {pill.className="pill ok";pill.textContent="Überwachung läuft"}
+  $("#statusBig").textContent=res.split(" Benachrichtigt:")[0]||"…";
+  $("#nextRun").textContent=(st.last_run?`Letzte Prüfung ${fmt(st.last_run)} · `:"")+(s.paused?"Automatische Prüfung pausiert.":(st.next_run?`nächste ca. ${fmt(st.next_run)} · Takt alle ${s.interval_minutes} Min.`:""));
+  $("#checkBtn").disabled=st.running;
+  const rows=[];
+  for(const e of state.config.entities){ if(!e.active) continue;
+    for(const src of e.sources){ if(src.enabled===false) continue;
+      const ss=st.source_status[`${e.id}:${src.id}`];
+      rows.push(`<div style="padding:5px 0">${ss?(ss.ok?'<span class="pill ok">OK</span>':'<span class="pill bad">Fehler</span>'):'<span class="pill warn">wartet</span>'}
+        <b>${esc(e.name)}</b> · ${esc(src.label)}<br><span class="${ss&&!ss.ok?'err':'muted'}">${esc(ss?ss.msg:"noch nicht abgerufen")}</span></div>`);
+    }}
+  $("#srcStatus").innerHTML=rows.join("")||'<span class="muted">Keine aktive Quelle. Schalte in der Watchlist etwas ein.</span>';
+  if(full){
+    renderAlarms();
+    $("#soundList").innerHTML=SOUNDS.filter(x=>x[0]!=="aus").map(([k,l])=>`<button class="btn ghost sm" data-play="${k}">▶ ${esc(l)}</button>`).join("");
+    $$("[data-play]").forEach(b=>b.onclick=()=>api("/api/test-sound",{name:b.dataset.play,volume:+$("#vol").value}));
+    entities=structuredClone(state.config.entities); renderEntities();
+    $$("[data-set]").forEach(el=>{const k=el.dataset.set,v=s[k];
+      if(el.type==="checkbox") el.checked=!!v;
+      else if(el.type==="password"){el.value="";el.placeholder=s[k+"_set"]?"gespeichert (zum Ändern neu eingeben)":""}
+      else el.value=v??"";});
+  }
+}
+
+function hitCard(h){
+  const x=h.extra||{}, chips=[];
+  if(x.company) chips.push(`<span class="chip name">${esc(x.company)}</span>`);
+  if(x.ticker) chips.push(`<span class="chip">${esc(x.ticker)}${x.exchange?" · "+esc(x.exchange):""}</span>`);
+  if(x.isin) chips.push(`<span class="chip">ISIN ${esc(x.isin)}</span>`);
+  if(x.wkn) chips.push(`<span class="chip">WKN ${esc(x.wkn)}</span>`);
+  const links=(x.links&&x.links.length?x.links:(h.link?[["Originalmeldung lesen",h.link]]:[]));
+  const dp=x.deep;
+  return `<div class="hit ${h.read?"":"unread"} ${h.followup?"follow":""}">
+    <a class="t notr" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">${esc(h.title||h.link)}</a>
+    ${h.followup?`<div class="ftag" title="Kein Alarm – die Geschichte war schon bekannt.">↺ ${esc(h.followup)}</div>`:""}
+    <div class="flex" style="gap:6px;margin-top:6px">
+      <button class="btn ghost sm" data-deep="${h.id}" title="Sucht in Google News, wann dieselbe Geschichte zuerst erschienen ist – so erkennst du, ob die Meldung wirklich neu ist.">🔍 Genau prüfen</button>
+      <button class="btn ghost sm" data-mute="${h.id}" title="Zu dieser Geschichte keine weiteren Meldungen mehr (wieder einschalten: Einstellungen → Geschichten-Filter).">🔕 Thema stummschalten</button></div>
+    ${dp?`<div class="deep ${dp.verdict||"unklar"}">${esc(dp.msg||"")}${dp.first_link?` <a href="${esc(safeUrl(dp.first_link))}" target="_blank" rel="noopener">Erste Meldung öffnen</a>`:""}</div>`:""}
+    <div class="meta"><b style="color:var(--gold)">${esc(h.entity_name)}</b> · ${esc(h.source_label)}${h.matched?` · Stichwort <b>${esc(h.matched)}</b>`:""}
+      · <b>gefunden</b> ${fmt(h.found_at)}${h.published?` · <b>veröffentlicht</b> ${esc(fmt(h.published))}`:""}${(h.extra||{}).bar_hidden?` · <a href="#" data-unhide="${h.id}">wieder in der Leiste zeigen</a>`:""}${h.baseline?" · (Grundstand)":""}</div>
+    ${formInfo(h)?`<div class="what">❓ <b>${LANG==="en"?"What is this?":"Was ist das?"}</b> ${esc(formInfo(h))}</div>`:""}
+    ${(x.company||x.ticker)?`<div class="sbox">
+      <div class="srow"><span>${LANG==="en"?"Share":"Aktie"}</span><b>${esc(x.company||"–")}</b></div>
+      <div class="srow"><span>${LANG==="en"?"Symbol (ticker)":"Kürzel (Ticker)"}</span><b class="mono">${esc(x.ticker||"–")}</b>${x.exchange?` <span class="muted">(${esc(x.exchange)})</span>`:""}</div>
+      ${x.isin||x.wkn?`<div class="srow"><span>ISIN / WKN</span><b class="mono">${esc([x.isin,x.wkn].filter(Boolean).join(" / "))}</b>${x.isin?` <button class="btn ghost sm" data-copy="${esc(x.isin)}">${LANG==="en"?"Copy ISIN":"ISIN kopieren"}</button>`:""}</div>`:""}
+      ${x.venues?`<div class="srow"><span>${LANG==="en"?"Exchanges":"Börsen"}</span>${esc(x.venues)}</div>`:""}
+      <div class="srow"><span>${LANG==="en"?"Where to buy":"Wo kaufen"}</span>${LANG==="en"?"at your bank or a neobroker (e.g. Trade Republic, Scalable Capital, comdirect): search for the ISIN or the name there.":"bei deiner Bank oder einem Neobroker (z. B. Trade Republic, Scalable Capital, comdirect): dort nach der ISIN oder dem Namen suchen."}</div>
+      <div class="links" style="margin-top:8px">${tvLink(x)?`<a class="linkbtn main" href="${esc(tvLink(x))}" target="_blank" rel="noopener">📈 ${LANG==="en"?"Chart on TradingView":"Chart auf TradingView ansehen"}</a>`:""}
+        ${(x.isin||x.ticker)?`<a class="linkbtn" href="https://www.finanzen.net/suchergebnis.asp?_search=${encodeURIComponent(x.isin||x.ticker)}" target="_blank" rel="noopener">💶 ${LANG==="en"?"Price in euros (finanzen.net)":"Kurs in Euro ansehen (finanzen.net)"}</a>`:""}</div>
+      <div class="small muted" style="margin-top:6px">${LANG==="en"?"Prices at the time of the report, now and the change follow in the next version (planned).":"Kurs zum Zeitpunkt der Meldung, Kurs jetzt und Veränderung kommen in der nächsten Version (geplant)."}</div>
+    </div>`:(chips.length?`<div class="stock">${chips.join("")}</div>`:"")}
+    ${h.summary?`<div class="small muted">${esc(h.summary.slice(0,260))}</div>`:""}
+    ${links.length?`<div class="links">${links.map(([l,u],i)=>`<a class="linkbtn ${i===0?"main":""}" href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${i===0?"📄 ":"↗ "}${esc(l)}</a>`).join("")}</div>`:""}
+    ${!(x.company||x.ticker)&&x.venues?`<div class="venues">🏛 Börsen: ${esc(x.venues)}</div>`:""}
+    ${!(x.company||x.ticker)&&x.brokers?`<div class="venues">🛒 ${esc(x.brokers)}</div>`:""}
+  </div>`;
+}
+
+/* v13: Meldungsart einfach erklärt (SEC-Formulare) */
+const FORMS=[[/^8-K/,"Wichtige Firmen-Neuigkeit (z. B. großer Auftrag, Übernahme, Chefwechsel)","Important company news (e.g. big order, takeover, CEO change)"],
+ [/^10-Q/,"Quartalsbericht (Zahlen der letzten 3 Monate)","Quarterly report (figures of the last 3 months)"],
+ [/^10-K/,"Jahresbericht","Annual report"],
+ [/^(4|4\/A)\b/,"Insider hat Aktien gekauft oder verkauft (z. B. Chef oder Vorstand)","An insider bought or sold shares (e.g. CEO or board member)"],
+ [/^(3|5)\b/,"Insider-Meldung (Besitz von Aktien)","Insider report (ownership of shares)"],
+ [/^144\b/,"Insider will Aktien verkaufen (Ankündigung)","Insider plans to sell shares (notice)"],
+ [/^(DEF ?14A|DEFA14A|PRE 14A|PX14A6G)/,"Unterlagen zur Hauptversammlung / Aktionärs-Abstimmung – meist kein Kurstreiber","Documents for the shareholder meeting / vote – usually does not move the price"],
+ [/^(S-1|F-1)/,"Antrag auf Börsengang (IPO)","Application for an IPO (going public)"],
+ [/^(S-3|S-8|424B)/,"Neue Aktien werden ausgegeben (kann den Kurs drücken)","New shares are issued (can push the price down)"],
+ [/^(SC 13D|SC 13G|SCHEDULE 13)/,"Großaktionär meldet Anteil über 5 %","Major shareholder reports a stake above 5 %"],
+ [/^6-K/,"Neuigkeit einer ausländischen Firma","News from a foreign company"],
+ [/^13F/,"Depot eines großen Investors (Quartal)","Portfolio of a large investor (quarterly)"]];
+function formInfo(h){const t=String(h.title||"").trim();for(const [re,de,en] of FORMS) if(re.test(t)) return LANG==="en"?en:de;return""}
+function tvLink(x){let t=String(x.ticker||"").toUpperCase(), ex=String(x.exchange||"").toUpperCase();if(!t)return"";
+  const m=/^([A-Z0-9]+)\.(DE|F)$/.exec(t); if(m) return "https://www.tradingview.com/chart/?symbol="+encodeURIComponent((m[2]==="DE"?"XETR:":"FWB:")+m[1]);
+  const pre=/NASDAQ|NMS|NGM|NCM/.test(ex)?"NASDAQ:":/NYSE|NYQ/.test(ex)?"NYSE:":/XETRA|GER/.test(ex)?"XETR:":"";
+  return "https://www.tradingview.com/chart/?symbol="+encodeURIComponent(pre+t.replace(/\..*$/,""))}
+function hitAgeDays(h){const t=($("#ageBase").value==="found"?Date.parse(h.found_at):(Date.parse(h.published)||Date.parse(h.found_at)));return isNaN(t)?0:(Date.now()-t)/864e5}
+$("#ageBase").onchange=()=>loadHits(); $("#hitSort").onchange=()=>loadHits();
+document.addEventListener("click",async e=>{const c=e.target.closest("[data-copy]"),u=e.target.closest("[data-unhide]");
+  if(c){try{await navigator.clipboard.writeText(c.dataset.copy);toast("ISIN kopiert: "+c.dataset.copy)}catch(err){toast(c.dataset.copy)}}
+  if(u){e.preventDefault();await api("/api/bar-dismiss",{id:u.dataset.unhide,undo:true});toast("Wird wieder in der Leiste gezeigt.");loadHits()}});
+$("#ageSel").onchange=async()=>{await api("/api/settings",{max_age_days:Number($("#ageSel").value)});state.config.settings.max_age_days=Number($("#ageSel").value);loadHits()};
+async function loadHits(){
+  let hits=await api("/api/hits"+($("#showBase").checked?"?baseline=1":""));
+  const maxAge=Number(state&&state.config.settings.max_age_days||0);
+  if(state&&$("#ageSel").value!==String(maxAge)) $("#ageSel").value=String(maxAge);
+  if(maxAge&&!$("#showBase").checked) hits=hits.filter(h=>hitAgeDays(h)<=maxAge);
+  if(!$("#showFollow").checked) hits=hits.filter(h=>!h.followup);
+  {const [k,d]=$("#hitSort").value.split("_"), T=h=>k==="pub"?(Date.parse(h.published)||Date.parse(h.found_at)||0):(Date.parse(h.found_at)||0);
+   hits=[...hits].sort((a,b)=>(T(a)-T(b))*(d==="asc"?1:-1))}
+  const unread=hits.filter(h=>!h.read&&!h.baseline).length;
+  $("#unreadCnt").textContent=unread; $("#unreadCnt").classList.toggle("show",unread>0);
+  $("#hits").innerHTML=hits.length?hits.map(hitCard).join("")
+    :'<div class="card"><p class="muted" style="margin:0">Nichts Neues. Neue Meldungen erscheinen hier, sobald sie auftauchen.</p></div>';
+}
+
+function renderEntities(){
+  const sopts=(sel)=>`<option value="">Standard-Ton</option>`+SOUNDS.map(([k,l])=>`<option value="${k}" ${sel===k?"selected":""}>${esc(l)}</option>`).join("");
+  $("#entities").innerHTML=entities.map((e,i)=>`<div class="ent ${e.active?"on":""}">
+    <div class="ent-head"><label class="switch"><input type="checkbox" data-ent="${i}" ${e.active?"checked":""}><span></span></label>
+      <h3>${esc(e.name)}</h3><span class="pill ${e.active?"ok":"warn"}">${e.active?"wird überwacht":"aus"}</span>
+      <button class="btn danger sm" data-delent="${i}">Entfernen</button></div>
+    <div class="row" style="margin-top:6px">
+      <div style="flex:2"><label class="f">Stichwörter</label><input type="text" data-kw="${i}" value="${esc((e.keywords||[]).join(", "))}"></div>
+      <div><label class="f">Alarmton</label><div class="flex" style="flex-wrap:nowrap"><select data-esound="${i}">${sopts(e.sound||"")}</select>
+        <button class="btn ghost sm" data-eplay="${i}" title="Anhören">▶</button></div></div>
+    </div>
+    <div style="margin-top:12px">${e.sources.map((s,j)=>`<div class="src">
+      <label class="switch sm"><input type="checkbox" data-src="${i}:${j}" ${s.enabled!==false?"checked":""}><span></span></label>
+      <div class="grow"><b>${esc(s.label)}</b><div class="small muted">${esc(TYPES[s.type]?.name||s.type)}${
+        s.query?` · „${esc(s.query)}“`:""}${s.cik?` · CIK ${esc(s.cik)}`:""}${s.ticker?` · ${esc(s.ticker)}`:""}${s.url?` · ${esc(s.url)}`:""}${s.username?` · @${esc(s.username)}`:""}</div></div>
+      <button class="x" title="Quelle entfernen" data-delsrc="${i}:${j}">✕</button></div>`).join("")}</div>
+    <details style="margin-top:10px"><summary class="small" style="cursor:pointer;color:var(--gold);font-weight:600">+ Quelle hinzufügen</summary>
+      <div class="row"><div><label class="f">Art</label><select data-newtype="${i}">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join("")}</select></div>
+      <div><label class="f">Bezeichnung</label><input type="text" data-newlabel="${i}" placeholder="z. B. Singulus Presseseite"></div></div>
+      <div data-newfields="${i}"></div>
+      <p><label class="small"><input type="checkbox" data-newonly="${i}"> nur Meldungen mit Stichwort zählen</label></p>
+      <button class="btn ghost sm" data-addsrc="${i}">Quelle hinzufügen</button></details>
+  </div>`).join("");
+  entities.forEach((_,i)=>renderNewFields(i));
+  $$("[data-newtype]").forEach(el=>el.onchange=()=>renderNewFields(+el.dataset.newtype));
+  $$("[data-ent]").forEach(el=>el.onchange=()=>{entities[+el.dataset.ent].active=el.checked;saveEntities(true)});
+  $$("[data-kw]").forEach(el=>el.onchange=()=>{entities[+el.dataset.kw].keywords=el.value.split(",").map(x=>x.trim()).filter(Boolean);saveEntities()});
+  $$("[data-esound]").forEach(el=>el.onchange=()=>{entities[+el.dataset.esound].sound=el.value;saveEntities()});
+  $$("[data-eplay]").forEach(el=>el.onclick=()=>{const i=+el.dataset.eplay;api("/api/test-sound",{name:entities[i].sound||state.config.settings.alarms.scenarios.hinweis.tone})});
+  $$("[data-src]").forEach(el=>el.onchange=()=>{const[i,j]=el.dataset.src.split(":").map(Number);entities[i].sources[j].enabled=el.checked;saveEntities()});
+  $$("[data-delsrc]").forEach(el=>el.onclick=()=>{const[i,j]=el.dataset.delsrc.split(":").map(Number);
+    if(confirm(`Quelle „${entities[i].sources[j].label}“ entfernen?`)){entities[i].sources.splice(j,1);saveEntities(true)}});
+  $$("[data-delent]").forEach(el=>el.onclick=()=>{const i=+el.dataset.delent;
+    if(confirm(`„${entities[i].name}“ aus der Watchlist entfernen?`)){entities.splice(i,1);saveEntities(true)}});
+  $$("[data-addsrc]").forEach(el=>el.onclick=()=>{const i=+el.dataset.addsrc, type=$(`[data-newtype="${i}"]`).value;
+    const src={type,label:$(`[data-newlabel="${i}"]`).value.trim()||TYPES[type].name,enabled:true};
+    for(const [k] of TYPES[type].fields){const v=$(`[data-nf="${i}:${k}"]`).value.trim(); if(!v&&!["forms","ticker"].includes(k)){toast("Bitte alle Felder ausfüllen");return} if(v)src[k]=v;}
+    if($(`[data-newonly="${i}"]`).checked) src.only_keywords=true;
+    entities[i].sources.push(src);saveEntities(true)});
+}
+function renderNewFields(i){
+  const t=$(`[data-newtype="${i}"]`).value;
+  $(`[data-newfields="${i}"]`).innerHTML=TYPES[t].fields.map(([k,l,p])=>`<label class="f">${l}</label><input type="text" data-nf="${i}:${k}" placeholder="${esc(p)}">`).join("");
+}
+async function saveEntities(rerender){
+  try{await api("/api/entities",{entities});toast("Gespeichert");await loadState(!!rerender)}catch(e){toast("Fehler: "+e.message)}
+}
+$("#addEntBtn").onclick=()=>{
+  const name=$("#newEntName").value.trim(); if(!name){toast("Bitte einen Namen eingeben");return}
+  const kw=$("#newEntKw").value.split(",").map(x=>x.trim()).filter(Boolean); if(!kw.length) kw.push(name);
+  entities.push({name,active:true,keywords:kw,sound:"",sources:[
+    {type:"adhoc_de",label:"Deutsche Ad-hoc-Pflichtmitteilungen (nur mit Stichwort)",enabled:true},
+    {type:"press_us",label:"US-Pressemitteilungen (PR Newswire, nur mit Stichwort)",enabled:true},
+    {type:"google_news",label:`Google News: ${name}`,query:kw.join(" OR "),enabled:true}]});
+  $("#newEntName").value="";$("#newEntKw").value="";saveEntities(true);
+};
+
+function collectSettings(scope){
+  const o={}; $$(`${scope} [data-set]`).forEach(el=>{const k=el.dataset.set;
+    o[k]=el.type==="checkbox"?el.checked:(el.type==="number"||el.type==="range"||/^(ntfy_priority|sound_repeat)$/.test(k))?Number(el.value):el.value}); return o;
+}
+$$("[data-save]").forEach(b=>b.onclick=async()=>{
+  const sec=b.closest("section"); try{await api("/api/settings",collectSettings("#"+sec.id));toast("Gespeichert");loadState(true)}catch(e){toast("Fehler: "+e.message)}
+});
+$$(".card .switch [data-set], [data-set=sound_default], [data-set=sound_repeat], [data-set=ntfy_priority], [data-set=telegram_silent]").forEach(el=>el.onchange=async()=>{
+  const k=el.dataset.set, v=el.type==="checkbox"?el.checked:(/^(ntfy_priority|sound_repeat)$/.test(k)?Number(el.value):el.value);
+  await api("/api/settings",{[k]:v});toast("Gespeichert");loadState(false)});
+$("#vol").oninput=()=>$("#volVal").textContent=$("#vol").value+" %";
+
+/* ---------- Alarme (wie ABEM Vault) ---------- */
+function renderAlarms(){
+  const A=state.config.settings.alarms, names=state.scenario_names||{}, own=state.own_sounds||[];
+  $$("[data-al]").forEach(el=>{const v=A[el.dataset.al]; if(el.type==="checkbox")el.checked=!!v; else el.value=v});
+  $("#volVal").textContent=$("#vol").value+" %";
+  const toneOpts=sel=>SOUNDS.filter(x=>x[0]!=="aus").map(([k,l])=>`<option value="${k}" ${sel===k?"selected":""}>${esc(l)}</option>`).join("")
+    +`<option value="datei" ${sel==="datei"?"selected":""}>Eigene Datei …</option>`;
+  $("#alarmScenarios").innerHTML=Object.entries(A.scenarios).map(([id,sc])=>`<div class="card" data-sc="${id}">
+    <div class="flex"><h2 style="margin:0;flex:1">${esc(names[id]||id)}</h2>
+      <label class="switch"><input type="checkbox" data-scf="on" ${sc.on?"checked":""}><span></span></label></div>
+    <div class="set"><label>Ton <span class="i" title="Mitgelieferter Ton oder eine eigene Datei (MP3, WAV, OGG).${id==="hinweis"?" Hat ein Watchlist-Eintrag einen eigenen Ton, gilt dieser – außer hier ist „Eigene Datei“ gewählt.":""}">i</span></label>
+      <div class="ctl"><select data-scf="tone" style="max-width:260px">${toneOpts(sc.tone)}</select></div></div>
+    <div class="set"><label>Eigene Tondatei <span class="i" title="Wird nur benutzt, wenn bei Ton „Eigene Datei“ gewählt ist. Erlaubt: MP3, WAV, OGG.">i</span></label>
+      <div class="ctl"><select data-scf="file" style="max-width:260px"><option value="">– keine –</option>${own.map(f=>`<option ${sc.file===f?"selected":""}>${esc(f)}</option>`).join("")}</select>
+        <label class="btn ghost sm" style="cursor:pointer">Datei wählen …<input type="file" accept=".mp3,.wav,.ogg,audio/*" data-upload style="display:none"></label></div></div>
+    <div class="set"><label>Dauer <span class="i" title="Wie lange der Alarm läutet. „Dauerhaft“ läutet wie ein Küchenwecker, bis du „Jetzt stoppen“ drückst.">i</span></label>
+      <div class="ctl"><select data-scf="duration" style="max-width:260px">${(state.durations||[]).map(([k,l])=>`<option value="${k}" ${sc.duration===k?"selected":""}>${esc(l)}</option>`).join("")}</select></div></div>
+    <div class="set"><label>Nachricht <span class="i" title="Dieser Text steht in der Meldung im Programm und in der Windows-Benachrichtigung.">i</span></label>
+      <div class="ctl"><input type="text" data-scf="message" value="${esc(sc.message)}"></div></div>
+    <div class="flex"><button class="btn ghost sm" data-testalarm="${id}">▶ Test</button></div>
+  </div>`).join("");
+  $$("[data-testalarm]").forEach(b=>b.onclick=async()=>{await saveAlarms(true);api("/api/test-alarm",{scenario:b.dataset.testalarm})});
+  $$("[data-upload]").forEach(inp=>inp.onchange=async()=>{
+    const f=inp.files[0]; if(!f)return; const card=inp.closest("[data-sc]");
+    const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});
+    try{const r=await api("/api/upload-sound",{filename:f.name,data:b64});
+      card.querySelector('[data-scf=tone]').value="datei";
+      const sel=card.querySelector('[data-scf=file]'); if(![...sel.options].some(o=>o.value===r.file)) sel.add(new Option(r.file,r.file)); sel.value=r.file;
+      await saveAlarms(true); toast("Tondatei gespeichert: "+r.file)}catch(e){toast("Fehler: "+e.message)}});
+}
+async function saveAlarms(quiet){
+  const A=structuredClone(state.config.settings.alarms);
+  $$("[data-al]").forEach(el=>A[el.dataset.al]=el.type==="checkbox"?el.checked:Number(el.value));
+  $$("[data-sc]").forEach(card=>{const sc=A.scenarios[card.dataset.sc];
+    card.querySelectorAll("[data-scf]").forEach(el=>sc[el.dataset.scf]=el.type==="checkbox"?el.checked:el.value)});
+  await api("/api/settings",{alarms:A}); state.config.settings.alarms=A; if(!quiet)toast("Alarme gespeichert");
+}
+$("#saveAlarms").onclick=()=>saveAlarms();
+$("#stopAlarmBtn").onclick=()=>api("/api/stop-alarm",{});
+
+/* Abspielen (im Windows-Programm vom Hintergrund aus aufgerufen; im Browser über die Status-Abfrage) */
+let ALARM_AUDIO=null, ALARM_TIMER=null, LAST_ALARM=null;
+window.argosAlarm=function(p){
+  argosStop(); LAST_ALARM=p.id;
+  const a=new Audio(p.url); a.volume=Math.max(0,Math.min(1,(p.volume??80)/100));
+  const secs=p.duration==="dauer"?null:(p.duration==="einmal"?0:Number(p.duration));
+  a.loop=secs!==0; a.play().catch(()=>{}); ALARM_AUDIO=a;
+  if(secs) ALARM_TIMER=setTimeout(argosStop,secs*1000);
+  if(p.message){$("#alarmMsg").textContent=p.message+(p.detail?" – "+p.detail:"");$("#alarmBanner").classList.remove("hidden")}
+};
+window.argosStop=function(){ if(ALARM_AUDIO){ALARM_AUDIO.pause();ALARM_AUDIO=null} clearTimeout(ALARM_TIMER); $("#alarmBanner").classList.add("hidden") };
+$$("[data-theme-pick]").forEach(b=>b.onclick=async()=>{await api("/api/settings",{theme:b.dataset.themePick});
+  if(urlTheme){location.search=""} applyTheme(b.dataset.themePick);toast("Aussehen geändert")});
+$$("[data-test]").forEach(b=>b.onclick=async()=>{
+  const ch=b.dataset.test,out=$(`[data-res="${ch}"]`);out.className="small";out.textContent="sende …";
+  try{await api("/api/settings",collectSettings("#tab-alerts"));await api("/api/test-alert",{channel:ch});out.className="okmsg";out.textContent="Gesendet – bitte prüfen."}
+  catch(e){out.className="err";out.textContent=e.message}
+});
+$("#tgChatBtn").onclick=async()=>{
+  const out=$('[data-res="telegram"]');
+  try{const r=await api("/api/telegram-chatid",{token:$('[data-set="telegram_token"]').value.trim()});
+    $('[data-set="telegram_chat_id"]').value=r.chat_id;out.className="okmsg";out.textContent="Chat-ID gefunden und gespeichert."}
+  catch(e){out.className="err";out.textContent=e.message}
+};
+$("#checkBtn").onclick=async()=>{await api("/api/check-now",{});toast("Prüfung gestartet");setTimeout(()=>loadState(),400)};
+$("#readBtn").onclick=async()=>{await api("/api/mark-read",{});loadHits()};
+$("#showBase").onchange=loadHits; $("#showFollow").onchange=loadHits;
+/* ---------- v11: Genau prüfen / Thema stummschalten ---------- */
+document.addEventListener("click",async e=>{
+  const d=e.target.closest("[data-deep]"), m=e.target.closest("[data-mute]");
+  if(d){d.disabled=true;d.textContent=tr("🔍 prüfe … (bis zu 1 Minute)");
+    try{const r=await api("/api/deep-check",{id:d.dataset.deep});toast(r.msg||"Fertig")}catch(err){toast("Fehler: "+err.message)} loadHits()}
+  if(m){if(!confirm(tr("Zu dieser Geschichte keine weiteren Meldungen mehr?")))return;
+    await api("/api/mute-story",{id:m.dataset.mute});toast("Thema stummgeschaltet");loadState(true)}
+});
+function renderMuted(){const ms=(state&&state.config.settings.muted_stories)||[];
+  $("#mutedList").innerHTML=ms.length?ms.map((m,i)=>`<div class="flex small" style="gap:8px"><span>🔕 ${esc(m.title.slice(0,90))} <span class="muted">(seit ${esc(m.since||"")})</span></span><button class="btn ghost sm" data-unmute="${i}">wieder melden</button></div>`).join(""):`<span class="muted small">keine</span>`;
+  $$("[data-unmute]").forEach(b=>b.onclick=async()=>{await api("/api/unmute-story",{index:+b.dataset.unmute});loadState(true)})}
+
+/* ---------- v11: Archiv ---------- */
+let arcTimer=null;
+async function loadArchive(){
+  const q=$("#arcQ").value.trim(); const rows=await api("/api/archive"+(q?"?q="+encodeURIComponent(q):""));
+  $("#arcInfo").textContent=rows.length+" "+tr("Einträge");
+  $("#arcTable").innerHTML=`<tr><th>Gefunden</th><th>Veröffentlicht</th><th>Watchlist</th><th>Quelle</th><th>Titel</th><th>Art</th></tr>`+
+    rows.map(h=>`<tr><td>${fmt(h.found_at)}</td><td>${esc(fmt(h.published))}</td><td>${esc(h.entity_name)}</td><td>${esc(h.source_label)}</td>
+      <td class="notr"><a href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">${esc(h.title)}</a></td>
+      <td>${h.followup?"Folgeartikel":h.baseline?"Grundstand / zu alt":"Hinweis"}</td></tr>`).join("");
+}
+$("#arcQ").oninput=()=>{clearTimeout(arcTimer);arcTimer=setTimeout(loadArchive,300)};
+$("#arcExport").onclick=async()=>{const r=await api("/api/archive-export",{q:$("#arcQ").value.trim()});toast(tr("Exportiert: ")+r.count+" → "+r.file)};
+
+/* ---------- v11: Set-Files + Zurücksetzen ---------- */
+let importSlot=1;
+async function loadSets(){
+  const r=await api("/api/sets");
+  $("#autostartSw").checked=!!r.autostart;
+  $("#autostartInfo").textContent=r.frozen?"":tr("(wirkt im installierten Programm)");
+  $("#setsTable").innerHTML=`<tr><th>Platz</th><th>Name</th><th>Gespeichert</th><th>Aktionen</th></tr>`+r.sets.map(s=>`<tr>
+    <td>${s.slot}</td><td><input type="text" data-setname="${s.slot}" value="${esc(s.used?s.name:"")}" placeholder="${esc(tr("Name, z. B. Arbeit"))}" style="max-width:220px"></td>
+    <td>${esc(s.saved_at||"–")}</td>
+    <td><button class="btn ghost sm" data-setsave="${s.slot}">Speichern</button> <button class="btn ghost sm" data-setload="${s.slot}" ${s.used?"":"disabled"}>Laden</button>
+      <button class="btn ghost sm" data-setexp="${s.slot}" ${s.used?"":"disabled"}>Exportieren</button> <button class="btn ghost sm" data-setimp="${s.slot}">Importieren</button></td></tr>`).join("");
+  $$("[data-setsave]").forEach(b=>b.onclick=async()=>{const n=$(`[data-setname="${b.dataset.setsave}"]`).value.trim();await api("/api/sets/save",{slot:+b.dataset.setsave,name:n});toast("Gespeichert");loadSets()});
+  $$("[data-setload]").forEach(b=>b.onclick=async()=>{if(!confirm(tr("Diesen Speicherplatz laden? Deine jetzigen Einstellungen und die Watchlist werden ersetzt.")))return;await api("/api/sets/load",{slot:+b.dataset.setload});toast("Geladen");loadState(true)});
+  $$("[data-setexp]").forEach(b=>b.onclick=async()=>{const r=await api("/api/sets/export",{slot:+b.dataset.setexp});toast(tr("Exportiert: ")+r.file)});
+  $$("[data-setimp]").forEach(b=>b.onclick=()=>{importSlot=+b.dataset.setimp;$("#setImport").value="";$("#setImport").click()});
+}
+$("#setImport").onchange=async()=>{const f=$("#setImport").files[0];if(!f)return;
+  try{await api("/api/sets/import",{slot:importSlot,text:await f.text()});toast("Importiert");loadSets()}catch(e){toast("Fehler: "+e.message)}};
+$("#resetBtn").onclick=async()=>{if(!confirm(tr("Wirklich ALLE Einstellungen auf Standard zurücksetzen?\n\nWatchlist, Hinweise, Zugangsdaten, Konten & Links und Set-Files bleiben erhalten.")))return;
+  await api("/api/reset-settings",{});toast("Auf Standard zurückgesetzt");loadState(true)};
+$("#autostartSw").onchange=async()=>{try{const r=await api("/api/autostart",{on:$("#autostartSw").checked});toast(r.on?tr("Startet jetzt mit Windows"):tr("Startet nicht mehr mit Windows"))}catch(e){toast("Fehler: "+e.message)}};
+$("#reorderBtn").onclick=async()=>{await api("/api/bar-reorder",{});toast(tr("Leiste wird neu eingereiht …"))};
+$$("[data-block]").forEach(el=>el.onchange=async()=>{const B=Object.assign({},state.config.settings.bar||{});B.blocks=Object.assign({},B.blocks||{});
+  $$("[data-block]").forEach(e=>B.blocks[e.dataset.block]=e.checked); await api("/api/settings",{bar:B});state.config.settings.bar=B;toast("Gespeichert")});
+
+/* ---------- v11: Fenster verschieben / Größe ändern / großer Info-Kasten ---------- */
+if(IS_DESKTOP_EARLY()){
+  $("#titlebar").addEventListener("mousedown",e=>{if(e.button!==0||e.target.closest("button,.langmenu,a,input,select"))return;
+    window.pywebview&&window.pywebview.api.drag("move")});
+  $("#titlebar").addEventListener("dblclick",e=>{if(!e.target.closest("button"))window.pywebview&&window.pywebview.api.toggle_max()});
+  $$("[data-rz]").forEach(el=>el.addEventListener("mousedown",e=>{if(e.button===0&&window.pywebview)window.pywebview.api.drag(el.dataset.rz)}));
+}
+function IS_DESKTOP_EARLY(){return new URLSearchParams(location.search).get("desktop")==="1"}
+document.addEventListener("mouseover",e=>{const i=e.target.closest(".i");const tb=$("#tipbox");
+  if(!i||!i.dataset.tipText&&!i.getAttribute("title")){tb.style.display="none";return}
+  if(i.getAttribute("title")){i.dataset.tipText=i.getAttribute("title");i.removeAttribute("title")}
+  tb.textContent=tr(i.dataset.tipText); tb.style.display="block";
+  const r=i.getBoundingClientRect(); let x=r.left, y=r.bottom+8;
+  if(x+430>innerWidth) x=innerWidth-440; if(y+tb.offsetHeight>innerHeight-10) y=r.top-tb.offsetHeight-8;
+  tb.style.left=Math.max(8,x)+"px"; tb.style.top=y+"px"});
+
+/* ---------- v11: Ersteinrichtung ---------- */
+let setupStep=0;
+const SETUP=[
+ ()=>`<h2 style="margin-top:0">Willkommen beim ARGOS-Tracker</h2><p>In vier kurzen Schritten ist alles eingerichtet. Du kannst jeden Schritt überspringen und später unter Einstellungen ändern.</p>
+   <p class="small later">Diesen Assistenten kannst du jederzeit wieder öffnen: Einstellungen → Einrichtungsassistent → „Einrichtungsassistent erneut starten“.</p>
+   <p class="small muted">Nur öffentliche Daten. Keine Anlageberatung.</p>`,
+ ()=>`<h2 style="margin-top:0">1 · Kontakt-E-Mail für die SEC</h2><p class="small">Die US-Börsenaufsicht verlangt bei automatischen Abrufen eine Kontaktadresse. Es kommt keine Post und kein Spam – eine Zweitadresse reicht.</p>
+   <input type="text" id="suSec" placeholder="deine@email.de" value="${esc(state.config.settings.sec_contact||"")}">
+   <p class="small later">Später ändern: Einstellungen → Allgemein → Kontakt-E-Mail für die SEC.</p>`,
+ ()=>`<h2 style="margin-top:0">2 · Telegram (optional)</h2><p class="small">Damit Alarme aufs Handy kommen. In Telegram <b>@BotFather</b> öffnen, <b>/newbot</b>, Namen vergeben, den <b>Token</b> hier einfügen und dem Bot „Hallo“ schreiben.</p>
+   <input type="password" id="suTok" placeholder="Bot-Token">
+   <p class="small later">Später einrichten: Reiter Benachrichtigungen → Telegram (dort mit Schritt-für-Schritt-Anleitung und „Test senden“).</p>`,
+ ()=>`<h2 style="margin-top:0">3 · Leiste über der Taskleiste</h2><p class="small">Die ARGOS-Leiste zeigt Status und neuesten Hinweis. Laufen mehrere Leisten (z. B. ABEM Vault), gilt: <b>wer zuerst startet, sitzt unten</b>.</p>
+   <label><input type="checkbox" id="suBar" ${(state.config.settings.bar||{}).visible!==false?"checked":""}> Leiste anzeigen</label><br>
+   <label><input type="checkbox" id="suAuto" checked> Mit Windows starten</label>
+   <p class="small later">Später ändern: Reiter Leiste → Leiste anzeigen und Mit Windows starten.</p>`,
+];
+function renderSetup(){ $("#setupBody").innerHTML=tr(SETUP[setupStep]());
+  $$("#setup .steps i").forEach((s,i)=>s.classList.toggle("on",i<=setupStep));
+  $("#setupBack").style.visibility=setupStep?"visible":"hidden"; $("#setupNext").textContent=setupStep===SETUP.length-1?tr("Fertig ✔"):tr("Weiter ▶");
+  $("#setupSkip").style.display=setupStep===0||setupStep===SETUP.length-1?"none":""; }
+async function saveSetupStep(){
+  if(setupStep===1&&$("#suSec").value.trim()) await api("/api/settings",{sec_contact:$("#suSec").value.trim()});
+  if(setupStep===2&&$("#suTok").value.trim()) await api("/api/settings",{telegram_token:$("#suTok").value.trim()});
+  if(setupStep===3){const B=Object.assign({},state.config.settings.bar||{},{visible:$("#suBar").checked});await api("/api/settings",{bar:B});
+    try{await api("/api/autostart",{on:$("#suAuto").checked})}catch(e){}}
+}
+$("#setupNext").onclick=async()=>{await saveSetupStep(); if(setupStep<SETUP.length-1){setupStep++;renderSetup()} else finishSetup()};
+$("#setupBack").onclick=()=>{setupStep=Math.max(0,setupStep-1);renderSetup()};
+$("#setupSkip").onclick=()=>{if(setupStep<SETUP.length-1){setupStep++;renderSetup()} else finishSetup()};
+$("#setupClose").onclick=()=>finishSetup();
+function openSetup(){setupStep=0;renderSetup();$("#setup").classList.remove("hidden");applyLang($("#setup"))}
+$$("[data-opensetup]").forEach(b=>b.onclick=openSetup);
+// nur für Vorschaubilder: ?setup=2 zeigt den Assistenten bei Schritt 2
+if(new URLSearchParams(location.search).get("setup")) setTimeout(()=>{openSetup();setupStep=Number(new URLSearchParams(location.search).get("setup"))||0;renderSetup()},1200);
+async function finishSetup(){$("#setup").classList.add("hidden");await api("/api/settings",{setup_done:true});loadState(true)}
+function maybeSetup(){ if(state&&IS_DESKTOP_EARLY()&&!state.config.settings.setup_done&&!new URLSearchParams(location.search).get("tab")){setupStep=0;renderSetup();$("#setup").classList.remove("hidden")} }
+$("#quitBtn").onclick=async()=>{if(!confirm("Programm ganz beenden? Dann gibt es keine Benachrichtigungen mehr, bis du es neu startest."))return;
+  try{await api("/api/shutdown",{})}catch(e){} document.querySelector("main").innerHTML='<div class="card"><h2>Beendet</h2><p>Zum Neustart: Start.bat doppelklicken.</p></div>'};
+
+let PLANNED=[], planArea="Alle", plSort={col:null,dir:1};
+$("#planned").addEventListener("click",e=>{const th=e.target.closest("th[data-psort]");if(!th)return;const c=th.dataset.psort;
+  plSort=plSort.col===c?{col:c,dir:-plSort.dir}:{col:c,dir:1};renderPlanned()});
+function renderPlanned(){
+  const EN=LANG==="en", F=(p,k)=>EN&&p[k+"_en"]!==undefined?p[k+"_en"]:p[k];
+  const vNum=a=>{const m=/v(\d+)$/.exec(a);return m?Number(m[1]):-1};
+  const all=[...new Set(PLANNED.map(p=>F(p,"bereich")))];
+  const areas=["Alle",...all.filter(a=>vNum(a)<0),...all.filter(a=>vNum(a)>=0).sort((a,b)=>vNum(a)-vNum(b))];
+  if(!areas.includes(planArea)) planArea="Alle";
+  $("#planFilter").innerHTML=areas.map(a=>`<button class="btn sm ${a===planArea?"":"ghost"}" data-area="${esc(a)}">${esc(a==="Alle"&&EN?"All":a)}</button>`).join("");
+  $$("[data-area]").forEach(b=>b.onclick=()=>{planArea=b.dataset.area;renderPlanned()});
+  const pillFor=s=>/Nächstes/.test(s)?"vi":/kostet|Später/.test(s)?"warn":/Info|Erledigt/.test(s)?"ok":"warn";
+  $("#planned").innerHTML=areas.filter(a=>a!=="Alle"&&(planArea==="Alle"||planArea===a)).map(a=>`<h2 class="ptitle">${esc(a)}</h2>
+    <table class="ptable"><tr>${[["funktion","Funktion"],["beschreibung","Beschreibung"],["status","Status"],["idee_von","Idee von"]].map(([k,l])=>`<th data-psort="${k}" title="Klicken zum Sortieren">${l}${plSort.col===k?`<span class="arr">${plSort.dir>0?"▲":"▼"}</span>`:""}</th>`).join("")}</tr>
+    ${PLANNED.filter(p=>F(p,"bereich")===a).sort((p,q)=>plSort.col?String(F(p,plSort.col)??"").localeCompare(String(F(q,plSort.col)??""),EN?"en":"de",{numeric:true,sensitivity:"base"})*plSort.dir:0).map(p=>`<tr><td>${esc(F(p,"funktion"))}</td><td>${esc(F(p,"beschreibung"))}</td>
+      <td><span class="pill flat ${pillFor(p.status)}">${esc(F(p,"status"))}</span></td><td>${esc(F(p,"idee_von"))}</td></tr>`).join("")}</table>`).join("");
+}
+api("/api/planned").then(p=>{PLANNED=p;renderPlanned()});
+api("/api/state").then(s=>{$("#verLbl").textContent=`Version ${s.version} · erstellt ${s.version_date}`;
+  $$(".verText").forEach(e=>e.textContent=`Version ${s.version} · erstellt ${s.version_date}`)});
+
+let SIM=null, simView="programme", simSort={col:new URLSearchParams(location.search).get("simsort"),dir:1};  // ?simsort=Art nur für Vorschaubilder
+$("#simTable").addEventListener("click",e=>{const th=e.target.closest("th[data-sort]"); if(!th)return;
+  const c=th.dataset.sort; simSort=simSort.col===c?{col:c,dir:-simSort.dir}:{col:c,dir:1}; renderSimilar()});
+function artClass(a){return /^Open/i.test(a)?"os":/^Freemium/.test(a)?"fm":/^(Kostenlos|Free)/.test(a)?"free":"paid"}
+function renderSimilar(){
+  if(!SIM) return;
+  const EN=LANG==="en"&&!!SIM.programme_en;
+  $("#simStand").textContent=EN?SIM.stand_en:SIM.stand;
+  $$("[data-simview]").forEach(b=>b.classList.toggle("ghost",b.dataset.simview!==simView));
+  const q=$("#simQ").value.toLowerCase(), art=$("#simArt").value;
+  $("#simArt").style.display=simView==="programme"?"":"none";
+  const cols=simView==="programme"?SIM.spalten:SIM.fahrplan_spalten;
+  const deRows=simView==="programme"?SIM.programme:SIM.fahrplan;
+  const enRows=EN?(simView==="programme"?SIM.programme_en:SIM.fahrplan_en):deRows;
+  const head=EN?(simView==="programme"?SIM.spalten_en:SIM.fahrplan_spalten_en):cols;
+  const HEAD=Object.fromEntries(cols.map((c,i)=>[c,head[i]||c]));
+  let rows=enRows.filter((r,i)=>(!art||String(deRows[i]["Art"]||"").startsWith(art))&&(!q||Object.values(r).join(" ").toLowerCase().includes(q)));
+  const cell=(c,v)=>{v=String(v??"");
+    if(c==="Art") return `<span class="art ${artClass(v)}">${esc(v)}</span>`;
+    if(c==="Wo bekommen"&&/^https?:/.test(v)) return `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v.replace(/^https?:\/\/(www\.)?/,""))}</a>`;
+    if(c==="Umsetzung") return `<span class="${/^(✔|Eingebaut|Built)/.test(v)?"yes":/^(Noch|To build)/.test(v)?"todo":/^(Teil|Geplant|Partly|Planned)/.test(v)?"part":"muted"}">${esc(v)}</span>`;
+    if(c==="In meinem Programm?"||c==="Status") return `<span class="${/^(Ja|Fertig|Yes|Done)/.test(v)?"yes":/^(Teil|Vorber|Geplant|Partly|Prepared|Planned)/.test(v)?"part":""}">${esc(v)}</span>`;
+    return esc(v)};
+  $("#simTable").style.minWidth=simView==="programme"?"1600px":"800px";
+  // Sortieren per Klick auf die Spaltenüberschrift (wie im Windows-Explorer); 2. Klick = umgekehrt
+  if(simSort.col&&cols.includes(simSort.col)){const k=simSort.col,d=simSort.dir;
+    rows=[...rows].sort((a,b)=>{const x=a[k],y=b[k];
+      const r=(typeof x==="number"&&typeof y==="number")?x-y:String(x??"").localeCompare(String(y??""),EN?"en":"de",{numeric:true,sensitivity:"base"});
+      return r*d})}
+  $("#simTable").innerHTML=`<tr>${cols.map(c=>`<th data-sort="${esc(c)}" title="Klicken zum Sortieren">${esc(HEAD[c])}${simSort.col===c?`<span class="arr">${simSort.dir>0?"▲":"▼"}</span>`:""}</th>`).join("")}</tr>`+
+    (rows.length?rows.map(r=>`<tr>${cols.map(c=>`<td>${cell(c,r[c])}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${cols.length}" class="muted">Keine Treffer.</td></tr>`);
+}
+$$("[data-simview]").forEach(b=>b.onclick=()=>{simView=b.dataset.simview;renderSimilar()});
+// nur für Vorschaubilder: ?scrollx=1 zeigt die Tabelle ganz nach rechts geschoben
+if(new URLSearchParams(location.search).get("scrollx")) setTimeout(()=>{const s=document.querySelector(".scrollx");if(s)s.scrollLeft=99999},1500);
+$("#simQ").oninput=renderSimilar; $("#simArt").onchange=renderSimilar;
+api("/api/similar").then(d=>{SIM=d;renderSimilar()});
+
+let NAMES=null;
+function renderNames(){const n=NAMES; if(!n)return; const EN=LANG==="en";
+  $("#namesHint").textContent=EN&&n.hinweis_en?n.hinweis_en:n.hinweis;
+  const card=k=>`<div class="namecard ${k.gewaehlt?"sel":""}"><h3>${esc(k.name)} ${k.gewaehlt?'<span class="pill ok">gewählt</span>':""}</h3>
+    <div class="acr">${(EN&&k.woerter_en?k.woerter_en:k.woerter).map(([w,sp,de])=>`<span><b>${esc(w[0])}</b>${esc(w.slice(1))} <span class="muted small" style="border:0;padding:0;background:none">(${esc(sp)}: ${esc(de)})</span></span>`).join("")}</div>
+    <div class="small muted">${esc((EN&&k.bedeutung_en)||k.bedeutung||"")}</div></div>`;
+  $("#names").innerHTML=n.kuerzel_namen.map(card).join("")+
+    `<h2 class="ptitle" style="margin-top:18px">Frühere Vorschläge (nur Latein)</h2><table class="ptable"><tr><th>Name</th><th>Übersetzung</th></tr>`+
+    n.lateinische_namen.map(l=>`<tr><td>${esc(l.name)}</td><td>${esc((EN&&l.uebersetzung_en)||l.uebersetzung)}</td></tr>`).join("")+"</table>";
+}
+api("/api/names").then(n=>{NAMES=n;renderNames()});
+
+const LINKS=[["githubUser","GitHub-Benutzername","Daraus wird der Link https://github.com/Name. Kein Passwort – nur der Name."],
+  ["website","Webseite","Deine eigene Webseite."],["repoUrl","GitHub-Adresse des Projekts","Repository des ARGOS-Trackers (kommt beim GitHub-Schritt)."],
+  ["redditProfile","Reddit-Profil",""],["redditUrl","Reddit-Beitrag 1",""],["redditUrl2","Reddit-Beitrag 2",""],
+  ["forumUrl","Beitrag bei Anthropic",""],["xProfile","X-Profil",""],["xUrl","X-Beitrag zum Projekt",""],
+  ["youtube1","YouTube-Kanal 1",""],["youtube2","YouTube-Kanal 2",""],["telegram","Telegram-Kontakt","z. B. https://t.me/Name"],
+  ["tradingview","TradingView-Profil",""]];
+function linkUrl(k,v){return k==="githubUser"&&v?"https://github.com/"+encodeURIComponent(v):v}
+function renderLinks(){
+  const L=(state&&state.config.settings.links)||{};
+  $("#linkList").innerHTML=LINKS.map(([k,l,info])=>{const u=linkUrl(k,L[k]||"");
+    return `<div class="set"><label>${esc(l)}${info?` <span class="i" title="${esc(info)}">i</span>`:""}</label><div class="ctl">
+      <input type="text" data-link="${k}" value="${esc(L[k]||"")}" placeholder="https://…">
+      ${/^https:\/\//.test(u)?`<a class="linkbtn" href="${esc(u)}" target="_blank" rel="noopener">↗ Öffnen</a>`:`<span class="linkbtn" style="opacity:.4">↗ Öffnen</span>`}</div></div>`}).join("");
+}
+$("#saveLinks").onclick=async()=>{const links={};$$("[data-link]").forEach(el=>links[el.dataset.link]=el.value.trim());
+  try{await api("/api/settings",{links});toast("Gespeichert");await loadState(false);renderLinks()}catch(e){toast("Fehler: "+e.message)}};
+api("/api/state").then(s=>{state=s;renderLinks()});
+
+/* ---------- Logos ▾ (wie ABEM Vault) ---------- */
+$("#logoBtn").onclick=e=>{e.stopPropagation();const m=$("#logoMenu"),r=$("#logoBtn").getBoundingClientRect();
+  m.classList.toggle("hidden"); m.style.left=r.left+"px"; m.style.top=Math.max(50,r.top-m.offsetHeight-6)+"px"};
+document.addEventListener("click",()=>$("#logoMenu").classList.add("hidden"));
+$$("[data-logo]").forEach(d=>d.onclick=()=>{const k=d.dataset.logo;
+  if(k==="meaning"){showTab("about");setTimeout(()=>(LANG==="en"?document.querySelector(".en-only.notr"):$("#logoMeaning")).scrollIntoView({behavior:"smooth"}),50);return}
+  $("#logoOverlayImg").src=k==="sign"?"/zeichen.svg":"/logo.svg"; $("#logoOverlay").classList.remove("hidden")});
+$("#logoClose").onclick=()=>$("#logoOverlay").classList.add("hidden");
+
+/* ---------- Änderungen je Version ---------- */
+const CHANGES=[
+ {v:"v13",date:"20.11.2026",items:["Leiste: beim neuesten Hinweis stehen jetzt Fund- und Veröffentlichungszeit mit Datum, Stichwort-Gruppe und Quelle – auch in der eingeklappten Leiste", "Leiste: Knopf „🔍 Prüfen“ direkt beim Hinweis (zeigt danach „Alte Geschichte“ oder „Wirklich neu“) und ✕ zum Wegklicken des Hinweises", "Leiste: Hinweis automatisch ausblenden nach 6 Std. bis 1 Woche (Leiste → Hinweis in der Leiste ausblenden nach)", "Hinweise: sortieren nach Fundzeit oder Veröffentlichung (neueste/älteste zuerst); Zeitraum wahlweise nach Fundzeit oder Veröffentlichung", "Hinweise: übersichtlicher Aktien-Kasten (Aktie, Kürzel, ISIN/WKN mit Kopier-Knopf, Börsen, wo kaufen), Knopf „Chart auf TradingView ansehen“ und „Kurs in Euro ansehen“", "Hinweise: „Was ist das?“ erklärt SEC-Meldungsarten einfach (z. B. DEFA14A = Unterlagen zur Hauptversammlung)", "„Geplant“: Spalten per Klick sortierbar wie im Windows-Explorer", "„Ähnliche Programme“: neue Spalte „Umsetzung“ (eingebaut / noch einbauen / geplant); „Kostenpflichtig“ wird nicht mehr getrennt"]},
+ {v:"v12",date:"20.11.2026",items:["Leiste: Ampel-Punkt bei „Zuletzt geprüft“ steht wie bei „Überwachung läuft“ links neben beiden Zeilen und pulsiert; Pulsieren je Punkt abschaltbar (Leiste → Punkt … pulsiert)","Leiste: Info-Kasten beim Logo ausführlich wie in der Vault (Version, Erstellungsdatum, Prüf-Takt, Quellen, kurze Beschreibung)","Eingeklappte Leiste wie in der Vault: „ARGOS-TRACKER“ in einer Zeile, Radar und Logo in Vault-Größe, Trennstriche wie in der Vault, alle 6 Knöpfe bleiben (als kleine Symbol-Knöpfe in Vault-Größe)", "Einrichtungsassistent: „Schritt überspringen“ überspringt nur den aktuellen Schritt, „Assistent beenden“ schließt ihn; bei jedem Schritt steht, wo man es später findet", "Einrichtungsassistent jederzeit erneut starten: Einstellungen → Einrichtungsassistent und im Handbuch bei „Erste Schritte“", "Installer: Knöpfe „Abbrechen“, „Zurück“, „Weiter“ und „Fertigstellen“ mit deutlichem Goldrand; Text unter „Mit Windows starten“ wird nicht mehr abgeschnitten", "Alarmtöne: Knöpfe „Jetzt stoppen“ und „Test“ kleben nicht mehr am Trennstrich darüber", "„Geplant“: Trennstriche zwischen allen Spalten", "„Ähnliche Programme“: Spalte „Nr.“ nur noch so breit wie nötig"]},
+ {v:"v11",date:"20.11.2026",items:["Fenster an der Titelleiste verschieben und an allen Rändern in der Größe ändern; öffnet so hoch, dass links kein Bildlauf nötig ist","Reiter-Knöpfe 1:1 wie in der Vault (Maße, Schrift, Farben)","Info-Kreise (ⓘ) mit großem Info-Kasten wie in der Vault – einstellbar: überall, nur Leiste aus, nur Einstellungen aus, überall aus","Geschichten-Filter: Folgeartikel über schon bekannte Meldungen lösen keinen Alarm aus; „Genau prüfen“ sucht die erste Meldung; „Thema stummschalten“","Neue Reiter: Archiv (Volltextsuche, Export als Tabelle), Blöcke, Set-Files (3 Speicherplätze) mit „Alles auf Standard zurücksetzen“","Ersteinrichtung beim ersten Start (SEC-E-Mail, Telegram, Leiste)","Leiste: Block „Zuletzt geprüft“ mit Ampel, Transparenz, automatisch ausblenden, bei Vollbild zurücktreten, Versionsnummer, Mit Windows starten, großer Info-Kasten über der Leiste","Reihenfolge mehrerer Leisten: Standard über den anderen Leisten, Knopf „Jetzt über andere Leisten setzen“, Hinweis im Programm und im Handbuch","Alarme: Liste „Geplante eigene Alarmtöne“ wie in der Vault","Handbuch im Aufbau der Vault mit „Erste Schritte“ und Knöpfen","Sprachmenü mit Kürzeln (DE/EN)","Art-Kennzeichen in „Ähnliche Programme“ mit Rahmen wie in der Vault und Farben je Art","Bildlauf erst unter der Titelleiste, Bildlaufleisten einheitlich dunkelgrau","Knopf „Logos ▾“: Logo groß, Hintergrund-Zeichen groß, Bedeutung von Logo und Farben; Hintergrund-Zeichen in allen Seiten","„Programm beenden“ so groß wie die anderen Reiter","Neuer Reiter „Änderungen“","„Über ARGOS-Tracker“ im Stil der Vault, mit Name, Logo und Farben","Tabelle „Ähnliche Programme“ mit Trennstrichen und Sortieren per Klick auf die Spaltenüberschrift","Leiste im Vault-Stil (umschaltbar): ARGOS/TRACKER untereinander, Radar so groß wie das Logo, Goldrand 2 px, spitz zulaufende Trennstriche, graue Knöpfe mit weißer Schrift, pulsierender Status","Englisch jetzt vollständig: auch alle Tabellen (Geplant, Ähnliche Programme, Fahrplan, Programmname, Änderungen)","Radar in der Leiste mit blinkendem Punkt wie im Programm","Mehr Abstand zwischen „Augur · Radar · Gold · Omen · Signal“ und dem Logo im Seitenmenü"]},
+ {v:"v10",date:"19.11.2026",items:["Komplette englische Übersetzung (DE ▾ / EN)","Zeitfilter: ältere Meldungen lösen keinen Alarm aus (Standard 3 Tage)","Tabelle „Ähnliche Programme“ voll lesbar","Leiste: Stil mit runden Ecken, eigene Höhe, Schriftgrößen, Knopfform, Mini-Leiste","Fehler behoben: Leiste unter 100 px wurde abgeschnitten"]},
+ {v:"v9",date:"19.11.2026",items:["ARGOS-Leiste über der Windows-Taskleiste (Platz wird reserviert wie bei der Taskleiste)","Reiter „Leiste“, Menüpunkt „Leiste ein/aus“ am Symbol unten rechts"]},
+ {v:"v8",date:"19.11.2026",items:["Alarme wie ABEM Vault: eigene Tondatei (MP3, WAV, OGG), Dauer, Nachricht, „Jetzt stoppen“","Seite „Über ARGOS-Tracker“ mit der Geschichte (Singulus, 10.11.2026)","Goldrahmen ums Fenster, Stecknadel wählbar, Versionsdatum"]},
+ {v:"v7",date:"18.11.2026",items:["Logo mit Schriftgrößen der Vault, Radar oben und Logo darunter","Titelleisten-Knöpfe im Vault-Stil, Hinweis beim Schließen"]},
+ {v:"v6",date:"18.11.2026",items:["Echtes Windows-Programm mit Setup.exe, Titelleiste, DE/EN-Knopf und Symbol unten rechts","Reiter „Konten & Links“"]},
+ {v:"v5",date:"18.11.2026",items:["Name ARGOS-Tracker (Augur · Radar · Gold · Omen · Signal), Logo aus der ABEM Vault","Reiter „Programmname“"]},
+ {v:"v4",date:"18.11.2026",items:["Reiter „Ähnliche Programme“ (32 Programme), animiertes Radar"]},
+ {v:"v3",date:"18.11.2026",items:["Reiter „Geplant“ und Datei GEPLANT.md"]},
+ {v:"v2",date:"18.11.2026",items:["Design Schwarz · Gold · Violett, Alarmtöne, Aktien-Infos (Ticker, ISIN, WKN, Börsen, Links)"]},
+ {v:"v1",date:"18.11.2026",items:["Erster Prototyp „Frühwarnsystem“ / Elon Musk Tracker: Quellen SEC, Ad-hoc, Google News; Telegram, E-Mail, ntfy"]}];
+function renderChanges(){const EN=LANG==="en"?(window.ARGOS_CHANGES_EN||{}):{};
+  $("#changesList").innerHTML=CHANGES.map(c=>`<h4 class="vh4">${c.v} <span class="d">· ${c.date}</span></h4><ul>${(EN[c.v]||c.items).map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
+renderChanges();
+
+/* ---------- Leiste ---------- */
+function renderBar(){const B=state.config.settings.bar||{};
+  $$("[data-bar]").forEach(el=>{const v=B[el.dataset.bar]; if(el.type==="checkbox")el.checked=!!v; else el.value=v??""})}
+$$("[data-bar]").forEach(el=>el.onchange=async()=>{
+  const B=Object.assign({},state.config.settings.bar||{});
+  $$("[data-bar]").forEach(e=>B[e.dataset.bar]=e.type==="checkbox"?e.checked:(e.type==="number"?Number(e.value):e.value));
+  await api("/api/settings",{bar:B}); state.config.settings.bar=B; toast("Leiste: gespeichert")});
+api("/api/state").then(s=>{state=state||s;state.config.settings.bar=s.config.settings.bar;renderBar()});
+
+$$("[data-pinstyle]").forEach(b=>b.onclick=async()=>{await api("/api/settings",{pin_style:b.dataset.pinstyle});toast("Gespeichert");loadState(false)});
+$$("[data-logostyle]").forEach(b=>b.onclick=async()=>{await api("/api/settings",{logo_style:b.dataset.logostyle});toast("Gespeichert");loadState(false)});
+
+/* ---------- Windows-Programm: Titelleiste ---------- */
+if(new URLSearchParams(location.search).get("desktop")==="1"){
+  document.body.classList.add("desktop"); $("#titlebar").classList.remove("hidden");
+  const call=(fn)=>window.pywebview&&window.pywebview.api?window.pywebview.api[fn]():Promise.resolve();
+  $("#tbMin").onclick=()=>call("minimize");
+  $("#tbMax").onclick=()=>call("toggle_max");
+  $("#tbClose").onclick=()=>{
+    let skip=false; try{skip=localStorage.getItem("closeNoAsk")==="1"}catch(e){}
+    if(skip){call("close");return}
+    $("#closeDlg").classList.remove("hidden");
+  };
+  $("#cdHide").onclick=()=>{try{if($("#cdNoAsk").checked)localStorage.setItem("closeNoAsk","1")}catch(e){} $("#closeDlg").classList.add("hidden");call("close")};
+  $("#cdQuit").onclick=()=>{$("#closeDlg").classList.add("hidden");call("quit")};
+  $("#cdCancel").onclick=()=>$("#closeDlg").classList.add("hidden");
+  $("#tbPin").onclick=async()=>{const t=await call("toggle_top");$("#tbPin").classList.toggle("on",!!t)};
+  $("#quitBtn").onclick=async()=>{if(confirm(tr("Programm ganz beenden? Dann gibt es keine Benachrichtigungen mehr, bis du es neu startest.")))call("quit")};
+}
+
+/* ---------- Sprache DE / EN (Standard Deutsch) ---------- */
+/* Vollständige Übersetzung: alle Texte, Auswahllisten, Info-Texte (ⓘ) und Platzhalter. Wörterbuch in lang_en.js */
+const EN=Object.assign({"Programm ganz beenden? Dann gibt es keine Benachrichtigungen mehr, bis du es neu startest.":"Quit the program completely? You will get no more alerts until you start it again.",
+  "aus":"off"}, window.ARGOS_EN||{});
+const EN_RX=window.ARGOS_EN_RX||[];
+var LANG="de";
+function trKey(key){
+  key=String(key).replace(/\s+/g," ").trim();
+  if(EN[key]!==undefined) return EN[key];
+  let m=key.match(/^([▶↗📄🛒🏛■+]\s*)(.+)$/u); if(m&&EN[m[2]]!==undefined) return m[1]+EN[m[2]];
+  for(const [rx,rep] of EN_RX){ if(rx.test(key)) return key.replace(rx,rep); }
+  return null;
+}
+function tr(t){if(LANG!=="en")return t; const k=String(t).trim(); const v=trKey(k); return v===null?t:String(t).replace(k,v)}
+const DE_TEXT=new WeakMap();
+function applyLang(root){
+  root=root||document.body;
+  const en=LANG==="en";
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+    const p=n.parentElement; if(!p||/^(SCRIPT|STYLE)$/.test(p.tagName)||p.closest(".notr"))return NodeFilter.FILTER_REJECT;
+    return n.textContent.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+  const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+  for(const n of nodes){
+    let de=DE_TEXT.get(n);
+    if(de===undefined || (n.__shown!==undefined && n.textContent!==n.__shown)){ de=n.textContent; DE_TEXT.set(n,de); }
+    const v=en?trKey(de):null;
+    const out=v===null?de:(de.match(/^\s*/)[0]+v+de.match(/\s*$/)[0]);
+    if(n.textContent!==out) n.textContent=out;
+    n.__shown=out;
+  }
+  root.querySelectorAll("[title],[placeholder]").forEach(el=>{
+    for(const a of ["title","placeholder"]){ if(!el.hasAttribute(a))continue;
+      const k="de_"+a; if(el.dataset[k]===undefined || el.getAttribute(a)!==el.dataset["sh_"+a]) el.dataset[k]=el.getAttribute(a);
+      const de=el.dataset[k]; const v=en?trKey(de.trim()):null; const out=v===null?de:v;
+      el.setAttribute(a,out); el.dataset["sh_"+a]=out; }
+  });
+  $("#langBtn").textContent=(en?"EN":"DE")+" ▾"; document.documentElement.lang=LANG;
+}
+$("#langBtn").onclick=e=>{e.stopPropagation();$("#langMenu").classList.toggle("hidden")};
+document.addEventListener("click",()=>$("#langMenu").classList.add("hidden"));
+function renderDataTables(){for(const f of [renderPlanned,renderSimilar,renderNames,renderChanges]){try{f()}catch(e){}}}
+$$("[data-lang]").forEach(b=>b.onclick=async()=>{LANG=b.dataset.lang;renderDataTables();applyLang();try{await api("/api/settings",{language:LANG})}catch(e){}});
+api("/api/state").then(s=>{LANG=s.config.settings.language||"de";renderDataTables();applyLang()});
+let langTimer=null;
+const obs=new MutationObserver(()=>{if(LANG!=="en")return; clearTimeout(langTimer);
+  langTimer=setTimeout(()=>{obs.disconnect();applyLang();obs.observe(document.body,{childList:true,subtree:true,characterData:true})},30)});
+obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+
+let wasRunning=false;
+const IS_DESKTOP=new URLSearchParams(location.search).get("desktop")==="1";
+async function tick(){try{await loadState(false);
+  if(wasRunning&&!state.status.running) loadHits(); wasRunning=state.status.running;
+  // Im Browser (Start.bat) spielt das Programm den Ton selbst – hier nur die Meldung zeigen
+  const al=state.status.alarm;
+  if(!IS_DESKTOP&&al&&al.id!==LAST_ALARM){LAST_ALARM=al.id;if(al.message){$("#alarmMsg").textContent=al.message+(al.detail?" – "+al.detail:"");$("#alarmBanner").classList.remove("hidden")}}
+  }catch(e){$("#statusPill").className="pill bad";$("#statusPill").textContent="Programm nicht erreichbar"}}
+loadState(true).then(()=>{LAST_ALARM=state.status.alarm&&state.status.alarm.id;loadHits()}); setInterval(tick,3000); setInterval(loadHits,60000);
+</script>
+</body>
+</html>

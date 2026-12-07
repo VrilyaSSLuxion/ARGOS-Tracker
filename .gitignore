@@ -1,0 +1,20 @@
+# Private Daten – NIE auf GitHub (Telegram-Token, E-Mail-Passwort, Hinweise)
+daten/
+
+# Setup-Dateien liegen unter GitHub Releases, nicht im Repository
+Versionen/**/*.exe
+build/
+dist/
+*.exe
+ARGOS-Tracker_Quellcode_v*.zip
+
+# Persönliche Notizen dieses PCs
+UEBERGABE.md
+PROJEKT-INFO.md
+Nachricht_an_Vault-Chat.txt
+NOTIZ_*.md
+
+# Erzeugte Dateien
+__pycache__/
+*.pyc
+.claude/
