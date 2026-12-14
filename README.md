@@ -5,6 +5,7 @@
 Frühwarnsystem für öffentliche Investitions-Signale – meldet sich, <b>bevor</b> die großen Medien berichten.</p>
 
 <p align="center">
+<a href="https://vrilyassluxion.github.io/ARGOS-Tracker/live/"><b>▶ Online-Version</b></a> ·
 <a href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/latest"><b>⬇ Setup.exe (neueste Version)</b></a> ·
 <a href="https://vrilyassluxion.github.io/ARGOS-Tracker/">Info-Seite</a> ·
 <a href="CHAT-ZUSAMMENFASSUNG.md">Wie es gebaut wurde</a> ·
@@ -25,6 +26,14 @@ Am 10.11.2026 um 19:51 meldete **Singulus Technologies** per Ad-hoc-Mitteilung e
 - Archiv mit Volltextsuche, CSV-Export, Set-Files (Einstellungs-Speicherplätze), Einrichtungs-Assistent, **Deutsch/Englisch vollständig**, Design Schwarz · Gold · Violett.
 
 > **Nur öffentliche Daten. Keine Anlageberatung.** Das Programm überwacht keine Privatpersonen.
+
+## Online-Version (läuft rund um die Uhr)
+
+**https://vrilyassluxion.github.io/ARGOS-Tracker/live/** – im Browser am PC, Handy, Mac oder iPhone, auch wenn der PC aus ist. GitHub prüft dieselben Quellen etwa alle 5 Minuten (`.github/workflows/online.yml`, Prüf-Code `online/run.py` = derselbe wie im Programm). Mit „Ton an“ klingelt es bei neuen Hinweisen, solange die Seite offen ist; „A+“ macht die Schrift größer. Zugangsdaten (SEC-Kontakt, später Telegram/ntfy) liegen nur verschlüsselt als GitHub-Secrets.
+
+| Online am PC | Online am Handy |
+|---|---|
+| ![Online am PC](vorschau/online-pc.png) | ![Online am Handy](vorschau/online-handy.png) |
 
 ## Vorschau
 
@@ -103,6 +112,8 @@ installer/                 Bau-Skript (PyInstaller) und eigener Installer (tkint
 Versionen/                 Änderungen jeder Version (v1 … v13)
 vorschau/                  Vorschaubilder
 docs/                      Info-Seite (GitHub Pages)
+online/                    Online-Version: run.py (eine Prüfung auf GitHub), index.html (Seite /live/)
+.github/workflows/         online.yml – alle 5 Min. prüfen und Seite veröffentlichen
 ```
 
 Ausführlicher: [installer/LIES_MICH_Entwickler.md](installer/LIES_MICH_Entwickler.md) und [ANLEITUNG.md](ANLEITUNG.md).

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARGOS-Tracker Online</title>
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#09090c">
+<style>
+:root{--bg:#09090c;--card:#14141a;--card2:#1b1b23;--line:#2a2a35;--line-gold:#6b5418;--text:#ecebf2;--muted:#9a99a8;
+  --gold:#e3b23c;--gold-2:#f5cf6a;--gold-soft:rgba(227,178,60,.12);--violet:#9b4dff;--violet-2:#c18bff;--violet-soft:rgba(155,77,255,.16);
+  --ok:#3ecf6e;--warn:#ffb35c;--bad:#ff5c6c}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+body.big{font-size:18px}
+a{color:var(--gold-2)}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 50px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line-gold);padding-bottom:12px}
+header img{width:56px;height:56px}
+.brand b{display:block;color:var(--gold);font-size:1.35rem;letter-spacing:.02em}
+.brand span{color:var(--muted);font-size:.85em}
+.hdr-r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+button,.btn,select{font:inherit}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;border:1px solid var(--line-gold);background:var(--card);color:var(--gold-2);cursor:pointer;text-decoration:none;font-weight:600;font-size:.92em}
+.btn.v{border-color:var(--violet);color:var(--violet-2);background:var(--violet-soft)}
+.btn.main{background:var(--gold);color:#141008;border-color:var(--gold)}
+.btn.on{background:var(--gold);color:#141008}
+.status{margin:16px 0;padding:14px 16px;border:1px solid var(--violet);border-radius:14px;background:linear-gradient(135deg,rgba(155,77,255,.14),rgba(20,20,26,.9))}
+.st-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:99px;font-weight:700;font-size:.85em;background:rgba(62,207,110,.14);color:var(--ok)}
+.pill i{width:9px;height:9px;border-radius:50%;background:currentColor;animation:p 1.6s infinite}
+.pill.warn{background:rgba(255,179,92,.14);color:var(--warn)}
+.pill.bad{background:rgba(255,92,108,.14);color:var(--bad)}
+@keyframes p{50%{opacity:.35}}
+.st-res{font-size:1.15em;font-weight:700}
+.st-meta{color:var(--muted);font-size:.9em;margin-top:6px}
+details.src{margin-top:8px;color:var(--muted);font-size:.88em}
+details.src summary{cursor:pointer;color:var(--gold-2)}
+details.src li{margin:2px 0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.bar h2{margin:0 auto 0 0;color:var(--gold);font-size:1.4em}
+.bar label{color:var(--muted);font-size:.9em}
+select{padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--card2);color:var(--text)}
+.chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.9em}
+.hit{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px;margin:12px 0}
+.hit.neu{border-color:var(--violet);border-left:4px solid var(--violet)}
+.hit h3{margin:0 0 6px;font-size:1.08em}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.78em;font-weight:700;margin-right:6px;vertical-align:2px}
+.chip.neu{background:var(--violet);color:#fff}
+.chip.alt{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+.meta{color:var(--muted);font-size:.86em}
+.meta b{color:var(--text);font-weight:600}
+.meta .ent{color:var(--gold);font-weight:700}
+.sbox{margin:10px 0;padding:10px 12px;border:1px solid var(--line-gold);border-radius:10px;background:var(--gold-soft)}
+.srow{display:flex;gap:10px;margin:3px 0;flex-wrap:wrap}
+.srow span:first-child{min-width:130px;color:var(--muted)}
+.mono{font-family:Consolas,monospace;color:var(--gold-2);font-weight:700}
+.sum{color:var(--muted);font-size:.9em;margin:8px 0;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.more{display:block;margin:16px auto}
+.note{margin-top:26px;padding:12px 14px;border-left:3px solid var(--violet);background:var(--violet-soft);border-radius:8px;color:var(--muted);font-size:.9em}
+footer{margin-top:26px;color:var(--muted);font-size:.85em;text-align:center}
+@media (max-width:600px){.srow span:first-child{min-width:100%}.hdr-r{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img src="../img/argos_logo.svg" alt="">
+  <div class="brand"><b>ARGOS-Tracker</b><span data-t="sub">Online · läuft rund um die Uhr auf GitHub</span></div>
+  <div class="hdr-r">
+    <button class="btn" id="sound" type="button">🔈 <span data-t="soundOff">Ton aus</span></button>
+    <button class="btn" id="big" type="button">A+</button>
+    <button class="btn" id="lang" type="button">EN</button>
+    <a class="btn v" href="../" data-t="info">Info &amp; Download</a>
+  </div>
+</header>
+
+<section class="status">
+  <div class="st-top"><span class="pill" id="pill"><i></i><span id="pillTxt">…</span></span><span class="st-res" id="res">…</span></div>
+  <div class="st-meta" id="meta"></div>
+  <details class="src"><summary id="srcSum"></summary><ul id="srcList"></ul></details>
+</section>
+
+<div class="bar">
+  <h2 data-t="hits">Hinweise</h2>
+  <label for="age" data-t="range">Zeitraum</label>
+  <select id="age"><option value="1">24 Std.</option><option value="3">3 Tage</option><option value="7" selected>7 Tage</option><option value="30">30 Tage</option><option value="0">alle</option></select>
+  <select id="base"><option value="pub">nach Veröffentlichung</option><option value="found">nach Fundzeit</option></select>
+  <label class="chk"><input type="checkbox" id="onlyNew"> <span data-t="onlyNew">nur neue</span></label>
+</div>
+<div id="list"></div>
+<button class="btn more" id="more" type="button" hidden data-t="more">Mehr anzeigen</button>
+
+<div class="note" data-t="note">„Neu“ = nach dem Start der Online-Version gefunden (dafür gibt es Alarm). „Schon bekannt“ = war beim ersten Abruf schon da. Die Seite lädt jede Minute neu; mit „Ton an“ klingelt es bei neuen Hinweisen, solange die Seite offen ist. Nur öffentliche Daten – keine Anlageberatung.</div>
+<footer><a href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker">GitHub</a> · <a href="https://vrilyassluxion.github.io/">vrilyassluxion.github.io</a></footer>
+</div>
+
+<script>
+"use strict";
+const T={de:{},en:{sub:"Online · runs around the clock on GitHub",soundOff:"Sound off",soundOn:"Sound on",info:"Info & download",hits:"Hits",range:"Period",onlyNew:"new only",more:"Show more",
+  note:"“New” = found after the online version started (these trigger alerts). “Already known” = was there at the first check. The page reloads every minute; with “Sound on” it rings for new hits while the page is open. Public data only – not investment advice."}};
+const L={de:{run:"Läuft online",late:"Verzögert",stop:"Gestoppt",last:"Letzte Prüfung",ago:"vor",min:"Min.",h:"Std.",next:"nächste in etwa 5 Min. (GitHub startet manchmal etwas später)",
+  srcs:(a,b)=>`Quellen: ${a} von ${b} in Ordnung`,watch:"Watchlist",neu:"Neu",alt:"Schon bekannt",found:"gefunden",pub:"veröffentlicht",kw:"Stichwort",
+  share:"Aktie",ticker:"Kürzel (Ticker)",isin:"ISIN / WKN",ex:"Börsen",buy:"Wo kaufen",buyT:"bei deiner Bank oder einem Neobroker (z. B. Trade Republic, Scalable Capital, comdirect): nach ISIN oder Namen suchen.",
+  tv:"📈 Chart auf TradingView",fin:"💶 Kurs in Euro (finanzen.net)",orig:"📄 Originalmeldung lesen",gn:"🔍 Genau prüfen (Google News)",
+  none:"Keine Hinweise in diesem Zeitraum.",err:"Daten konnten nicht geladen werden – bitte später neu laden.",follow:"Folgeartikel",newTitle:"neue Hinweise",
+  opts:{"1":"24 Std.","3":"3 Tage","7":"7 Tage","30":"30 Tage","0":"alle"},bases:{pub:"nach Veröffentlichung",found:"nach Fundzeit"}},
+ en:{run:"Running online",late:"Delayed",stop:"Stopped",last:"Last check",ago:"",min:"min ago",h:"h ago",next:"next in about 5 min (GitHub sometimes starts a bit later)",
+  srcs:(a,b)=>`Sources: ${a} of ${b} OK`,watch:"Watchlist",neu:"New",alt:"Already known",found:"found",pub:"published",kw:"keyword",
+  share:"Share",ticker:"Ticker",isin:"ISIN / WKN",ex:"Exchanges",buy:"Where to buy",buyT:"at your bank or a neobroker (e.g. Trade Republic, Scalable Capital): search for the ISIN or name.",
+  tv:"📈 Chart on TradingView",fin:"💶 Price in euro (finanzen.net)",orig:"📄 Read original notice",gn:"🔍 Check closely (Google News)",
+  none:"No hits in this period.",err:"Could not load data – please reload later.",follow:"follow-up",newTitle:"new hits",
+  opts:{"1":"24 h","3":"3 days","7":"7 days","30":"30 days","0":"all"},bases:{pub:"by publication",found:"by time found"}}};
+const $=s=>document.querySelector(s);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=store.get("argos_lang")||((navigator.language||"de").slice(0,2)==="de"?"de":"en");
+let HITS=[],STATUS=null,shown=40,known=null,soundOn=false;
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pd=s=>{const t=Date.parse(s);return isNaN(t)?null:t};
+const fmt=t=>t==null?"–":new Date(t).toLocaleString(lang==="de"?"de-DE":"en-GB",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"});
+// found_at kommt vom GitHub-Server in UTC ohne Zeitzone
+const foundT=h=>pd(/Z|[+-]\d\d:\d\d$/.test(h.found_at)?h.found_at:h.found_at+"Z");
+function tvLink(x){let t=String(x.ticker||"").toUpperCase(),ex=String(x.exchange||"").toUpperCase();if(!t)return"";
+  const m=/^([A-Z0-9]+)\.(DE|F)$/.exec(t);if(m)return"https://www.tradingview.com/chart/?symbol="+encodeURIComponent((m[2]==="DE"?"XETR:":"FWB:")+m[1]);
+  const pre=/NASDAQ|NMS|NGM|NCM/.test(ex)?"NASDAQ:":/NYSE|NYQ/.test(ex)?"NYSE:":/XETRA|GER/.test(ex)?"XETR:":"";
+  return"https://www.tradingview.com/chart/?symbol="+encodeURIComponent(pre+t.replace(/\..*$/,""))}
+function applyLang(){document.documentElement.lang=lang;$("#lang").textContent=lang==="de"?"EN":"DE";
+  document.querySelectorAll("[data-t]").forEach(el=>{if(!el.dataset.de)el.dataset.de=el.textContent;const k=el.dataset.t;el.textContent=lang==="en"&&T.en[k]?T.en[k]:el.dataset.de});
+  for(const o of $("#age").options)o.textContent=L[lang].opts[o.value];for(const o of $("#base").options)o.textContent=L[lang].bases[o.value];
+  setSound(soundOn,true);renderStatus();render()}
+function renderStatus(){const l=L[lang];if(!STATUS){return}
+  const t=pd(STATUS.checked_utc),mins=t?Math.round((Date.now()-t)/6e4):999;
+  const pill=$("#pill");pill.className="pill"+(mins>60?" bad":mins>20?" warn":"");$("#pillTxt").textContent=mins>60?l.stop:mins>20?l.late:l.run;
+  $("#res").textContent=STATUS.result||"";
+  const ago=mins<90?(lang==="de"?`vor ${mins} Min.`:`${mins} min ago`):(lang==="de"?`vor ${Math.round(mins/60)} Std.`:`${Math.round(mins/60)} h ago`);
+  $("#meta").textContent=`${l.last}: ${fmt(t)} (${ago}) · ${l.next} · ${l.watch}: ${(STATUS.watchlist||[]).map(w=>w.name).join(", ")}`;
+  const src=STATUS.sources||[],ok=src.filter(s=>s.ok).length;$("#srcSum").textContent=l.srcs(ok,src.length);
+  $("#srcList").innerHTML=src.map(s=>`<li><span class="${s.ok?"ok":"bad"}">●</span> ${esc(s.label)} – ${esc(s.msg)}</li>`).join("")}
+function card(h){const l=L[lang],x=h.extra||{},neu=!h.baseline,pub=pd(h.published);
+  let box="";if(x.company||x.ticker||x.isin){const tv=tvLink(x);
+    box=`<div class="sbox">${x.company?`<div class="srow"><span>${l.share}</span><b>${esc(x.company)}</b></div>`:""}
+    ${x.ticker?`<div class="srow"><span>${l.ticker}</span><span><span class="mono">${esc(x.ticker)}</span> ${x.exchange?"("+esc(x.exchange)+")":""}</span></div>`:""}
+    ${x.isin||x.wkn?`<div class="srow"><span>${l.isin}</span><span class="mono">${esc([x.isin,x.wkn].filter(Boolean).join(" / "))}</span></div>`:""}
+    ${x.venues&&x.venues.length?`<div class="srow"><span>${l.ex}</span><span>${esc([].concat(x.venues).join(", "))}</span></div>`:""}
+    <div class="srow"><span>${l.buy}</span><span>${l.buyT}</span></div>
+    <div class="acts">${tv?`<a class="btn v" target="_blank" rel="noopener" href="${tv}">${l.tv}</a>`:""}${x.isin?`<a class="btn" target="_blank" rel="noopener" href="https://www.finanzen.net/suchergebnis.asp?_search=${encodeURIComponent(x.isin)}">${l.fin}</a>`:""}</div></div>`}
+  const q=encodeURIComponent(String(h.title||"").split(/\s+/).slice(0,8).join(" "));
+  return`<article class="hit${neu?" neu":""}"><h3><span class="chip ${neu?"neu":"alt"}">${neu?l.neu:l.alt}</span>${esc(h.title)}</h3>
+  <div class="meta"><span class="ent">${esc(h.entity_name)}</span> · ${esc(h.source_label)}${h.matched?` · ${l.kw} <b>${esc(h.matched)}</b>`:""} · <b>${l.found}</b> ${fmt(foundT(h))} · <b>${l.pub}</b> ${fmt(pub)}${h.followup?` · ${l.follow}`:""}</div>
+  ${box}${h.summary&&!String(h.summary).startsWith(String(h.title).split(" - ")[0].slice(0,40))?`<div class="sum">${esc(String(h.summary).slice(0,400))}</div>`:""}
+  <div class="acts"><a class="btn v" target="_blank" rel="noopener" href="${esc(h.link)}">${l.orig}</a><a class="btn" target="_blank" rel="noopener" href="https://news.google.com/search?q=${q}&hl=${lang}">${l.gn}</a></div></article>`}
+function filtered(){const days=+$("#age").value,base=$("#base").value,only=$("#onlyNew").checked;
+  const tOf=h=>base==="found"?foundT(h):(pd(h.published)||foundT(h));
+  return HITS.filter(h=>(!only||!h.baseline)&&(!days||(Date.now()-(tOf(h)||0))/864e5<=days)).sort((a,b)=>(tOf(b)||0)-(tOf(a)||0))}
+function render(){const f=filtered();$("#list").innerHTML=f.length?f.slice(0,shown).map(card).join(""):`<div class="empty">${L[lang].none}</div>`;$("#more").hidden=f.length<=shown}
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.22);o.connect(g);g.connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+.23)})}catch(e){}}
+function setSound(on,quiet){soundOn=on;store.set("argos_sound",on?"1":"0");const b=$("#sound");b.classList.toggle("on",on);b.innerHTML=(on?"🔔 ":"🔈 ")+(lang==="en"?(on?T.en.soundOn:T.en.soundOff):(on?"Ton an":"Ton aus"));if(on&&!quiet)beep()}
+async function load(){try{const q="?t="+Date.now();const[h,s]=await Promise.all([fetch("hinweise.json"+q).then(r=>r.json()),fetch("status.json"+q).then(r=>r.json())]);
+    HITS=h;STATUS=s;const ids=new Set(h.filter(x=>!x.baseline).map(x=>x.id));
+    if(known){const fresh=[...ids].filter(i=>!known.has(i)).length;if(fresh){document.title=`(${fresh}) ${L[lang].newTitle} – ARGOS`;if(soundOn)beep()}}
+    known=ids;renderStatus();render()}catch(e){$("#list").innerHTML=`<div class="empty">${L[lang].err}</div>`}}
+$("#lang").onclick=()=>{lang=lang==="de"?"en":"de";store.set("argos_lang",lang);applyLang()};
+$("#big").onclick=()=>{document.body.classList.toggle("big");store.set("argos_big",document.body.classList.contains("big")?"1":"0")};
+$("#sound").onclick=()=>setSound(!soundOn);
+$("#more").onclick=()=>{shown+=40;render()};
+["#age","#base","#onlyNew"].forEach(s=>$(s).onchange=()=>{shown=40;render()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)document.title="ARGOS-Tracker Online"});
+if(store.get("argos_big")==="1")document.body.classList.add("big");
+soundOn=store.get("argos_sound")==="1";applyLang();load();setInterval(load,60000);setInterval(renderStatus,30000);
+</script>
+</body>
+</html>

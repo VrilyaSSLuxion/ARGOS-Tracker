@@ -5,6 +5,7 @@
 Early-warning system for public investment signals – it alerts you <b>before</b> the big media report.</p>
 
 <p align="center">
+<a href="https://vrilyassluxion.github.io/ARGOS-Tracker/live/"><b>▶ Online version</b></a> ·
 <a href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/latest"><b>⬇ Setup.exe (latest)</b></a> ·
 <a href="https://vrilyassluxion.github.io/ARGOS-Tracker/">Info page</a> ·
 <a href="CHAT-ZUSAMMENFASSUNG.md">How it was built (German)</a> ·
@@ -23,6 +24,8 @@ On 10 Nov 2026 at 19:51 **Singulus Technologies** published an ad-hoc notice abo
 - Archive with full-text search, CSV export, set files, setup wizard, **complete German/English**, black · gold · violet design.
 
 > **Public data only. Not investment advice.**
+
+**Online version:** https://vrilyassluxion.github.io/ARGOS-Tracker/live/ – runs around the clock on GitHub (checks every ~5 min), works on PC, phone, Mac and iPhone.
 
 ![Hits](vorschau/hinweise.png)
 ![Bar](vorschau/leiste.png)
