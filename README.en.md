@@ -31,10 +31,10 @@ On 10 Nov 2026 at 19:51 **Singulus Technologies** published an ad-hoc notice abo
 ![Bar](vorschau/leiste.png)
 
 ## Versions
-All versions are kept. Installers (v6–v13) are under **[Releases](https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases)**; v1–v5 were browser prototypes without an installer. Change lists in German and English: [Versionen/](Versionen/). The source code in this repository is version **13**.
+All versions are kept. Installers (v6–v14) are under **[Releases](https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases)**; v1–v5 were browser prototypes without an installer. Change lists in German and English: [Versionen/](Versionen/). The source code in this repository is version **14**.
 
 ## Install
-Download `ARGOS-Tracker_v13_Setup.exe` from [Releases](https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/latest) and double-click it. If Windows SmartScreen warns (the program is not signed): **More info → Run anyway**.
+Download `ARGOS-Tracker_v14_Setup.exe` from [Releases](https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/latest) and double-click it. If Windows SmartScreen warns (the program is not signed): **More info → Run anyway**.
 
 Settings and credentials stay on your PC in the `daten` folder next to the program – never in the installer or this repository.
 

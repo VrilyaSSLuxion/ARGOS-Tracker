@@ -26,8 +26,8 @@ import sounds  # noqa: E402
 import sources  # noqa: E402
 import stockinfo  # noqa: E402
 
-VERSION = "13"
-VERSION_DATE = "20.11.2026"
+VERSION = "14"
+VERSION_DATE = "14.12.2026"
 HOST, PORT = "127.0.0.1", int(os.environ.get("ARGOS_PORT", "8765"))  # ARGOS_PORT nur für Tests
 if getattr(sys, "frozen", False):
     # Installierte Version (ARGOS-Tracker.exe): Daten liegen neben der .exe im Installationsordner
@@ -85,7 +85,7 @@ def default_config():
             "story_filter": True, "story_days": 60, "muted_stories": [],   # ältere Meldungen lösen keinen Alarm aus
             # Leiste über der Windows-Taskleiste (wie ABEM Vault)
             "bar": {"visible": True, "layout": "kompakt-mitte", "edge": "unten", "height": "eigen",
-                    "custom_height": 62, "style": "vollrund", "margin": 15, "reserve": True, "on_top": True,
+                    "custom_height": 62, "style": "vollrund", "margin": 15, "reserve": True, "fit_windows": True, "on_top": True,
                     "compact_width": 70, "button_shape": "breit", "button_font": 14, "text_font": 14,
                     "button_style": "vault", "separator_style": "vault", "brand_style": "vault",
                     "collapse_mode": "mini", "collapsed": False,

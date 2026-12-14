@@ -147,6 +147,11 @@ def bar_watcher():
                     STATE["hidden_line"] = False
             if tick % 13 == 0:
                 apply_bar()
+            # v14: Fenster, die unter der Leiste liegen, darüber schieben (Windows macht das nur bei maximierten)
+            if (tick % 7 == 0 and hwnd and b.get("visible") and b.get("reserve", True) and b.get("fit_windows", True)
+                    and not b.get("auto_hide") and not STATE["fullscreen"]):
+                own = tuple(h for h in (appbar.find_window(MAIN_TITLE), appbar.find_window(TIP_TITLE)) if h)
+                appbar.fit_windows(hwnd, own, top_edge=b.get("edge") == "oben")
         except Exception:  # noqa: BLE001
             main.log("Leiste: " + main.traceback.format_exc())
             time.sleep(2)

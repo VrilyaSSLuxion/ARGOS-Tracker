@@ -235,3 +235,95 @@ class AppBar:
         x = x0 + (full_w - w) // 2
         user32.SetWindowPos(hwnd, HWND_TOPMOST if on_top else HWND_NOTOPMOST, x, y0, w, h,
                             SWP_NOACTIVATE | SWP_SHOWWINDOW)
+
+
+# ------------------------------------------------------------------ v14: andere Fenster anpassen
+# Windows rückt nur MAXIMIERTE Fenster über eine reservierte Leiste. Eingerastete (Win + Pfeil)
+# oder von Hand große Fenster (z. B. TradingView) bleiben darunter. Diese Fenster werden hier
+# so verkleinert/verschoben, dass ihre Unterkante (bzw. Oberkante) an der Leiste endet.
+
+class MONITORINFO(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT), ("rcWork", wintypes.RECT),
+                ("dwFlags", wintypes.DWORD)]
+
+
+_dwm = ctypes.windll.dwmapi
+user32.MonitorFromWindow.restype = wintypes.HMONITOR
+user32.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
+user32.GetMonitorInfoW.argtypes = [wintypes.HMONITOR, ctypes.POINTER(MONITORINFO)]
+user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+user32.GetWindow.restype = wintypes.HWND
+user32.GetWindow.argtypes = [wintypes.HWND, wintypes.UINT]
+user32.IsIconic.argtypes = user32.IsZoomed.argtypes = user32.IsWindowVisible.argtypes = [wintypes.HWND]
+_dwm.DwmGetWindowAttribute.argtypes = [wintypes.HWND, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD]
+GWL_STYLE, WS_THICKFRAME, WS_CAPTION, GW_OWNER = -16, 0x40000, 0xC00000, 4
+DWMWA_EXTENDED_FRAME_BOUNDS, DWMWA_CLOAKED = 9, 14
+MIN_H = 200          # kleiner wird kein Fenster gemacht – stattdessen nach oben geschoben
+
+
+def monitor_info(hwnd):
+    mi = MONITORINFO()
+    mi.cbSize = ctypes.sizeof(MONITORINFO)
+    user32.GetMonitorInfoW(user32.MonitorFromWindow(hwnd, 2), ctypes.byref(mi))
+    return mi
+
+
+def _frame(hwnd):
+    """Sichtbarer Rahmen ohne die unsichtbaren Ränder von Windows 10/11."""
+    r = wintypes.RECT()
+    if _dwm.DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, ctypes.byref(r), ctypes.sizeof(r)) != 0:
+        user32.GetWindowRect(hwnd, ctypes.byref(r))
+    return r
+
+
+def _cloaked(hwnd):
+    v = wintypes.DWORD()
+    return _dwm.DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, ctypes.byref(v), ctypes.sizeof(v)) == 0 and v.value != 0
+
+
+def fit_windows(bar_hwnd, own=(), top_edge=False):
+    """Schiebt sichtbare Fenster auf dem Bildschirm der Leiste aus dem reservierten Streifen.
+    Gibt die Anzahl angepasster Fenster zurück. Nicht während die linke Maustaste gedrückt ist
+    (sonst würde ein Fenster beim Ziehen „festgehalten“)."""
+    if user32.GetAsyncKeyState(0x01) & 0x8000:
+        return 0
+    mi = monitor_info(bar_hwnd)
+    wa, mon = mi.rcWork, mi.rcMonitor
+    bar_mon = user32.MonitorFromWindow(bar_hwnd, 2)
+    skip = {bar_hwnd, *own}
+    found = []
+
+    def cb(h, _):
+        if h in skip or not user32.IsWindowVisible(h) or user32.IsIconic(h) or user32.GetWindow(h, GW_OWNER):
+            return True
+        ex, st = user32.GetWindowLongW(h, GWL_EXSTYLE), user32.GetWindowLongW(h, GWL_STYLE)
+        if ex & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE) or not st & (WS_THICKFRAME | WS_CAPTION) or _cloaked(h):
+            return True
+        if user32.MonitorFromWindow(h, 2) != bar_mon:
+            return True
+        found.append(h)
+        return True
+
+    user32.EnumWindows(ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)(cb), 0)
+    fixed = 0
+    for h in found:
+        f, r = _frame(h), wintypes.RECT()
+        user32.GetWindowRect(h, ctypes.byref(r))
+        if (f.left, f.top, f.right, f.bottom) == (mon.left, mon.top, mon.right, mon.bottom):
+            continue                                   # Vollbild (Video, Spiel): nicht anfassen
+        top, bottom = f.top, f.bottom
+        if not top_edge and bottom > wa.bottom and top < wa.bottom:
+            bottom = wa.bottom
+            if bottom - top < MIN_H:                   # zu klein → stattdessen nach oben schieben
+                top, bottom = max(wa.top, wa.bottom - (f.bottom - f.top)), wa.bottom
+        elif top_edge and top < wa.top and bottom > wa.top:
+            top = wa.top
+            if bottom - top < MIN_H:
+                top, bottom = wa.top, min(wa.bottom, wa.top + (f.bottom - f.top))
+        else:
+            continue
+        # unsichtbare Ränder wieder dazurechnen
+        nt, nb = top - (f.top - r.top), bottom + (r.bottom - f.bottom)
+        if user32.SetWindowPos(h, None, r.left, nt, r.right - r.left, nb - nt, 0x0004 | 0x0200 | SWP_NOACTIVATE):
+            fixed += 1
+    return fixed

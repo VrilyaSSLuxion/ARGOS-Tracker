@@ -55,7 +55,8 @@ Alle Versionen bleiben erhalten. Die Setup-Dateien liegen unter **[Releases](htt
 
 | Version | Datum | Download | Wichtigste Änderungen |
 |---|---|---|---|
-| **v13** | 21.11.2026 | [Setup.exe](https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v13) | Leiste mit Fund-/Veröffentlichungszeit, 🔍 Prüfen und ✕; Aktien-Kasten mit TradingView; Hinweise sortierbar; „Geplant“ sortierbar · [alle](Versionen/v13/AENDERUNGEN_v13.md) |
+| **v14** | 14.12.2026 | [Setup.exe](https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v14) | Leiste schiebt verdeckte Fenster (TradingView, Firefox …) automatisch darüber; Online-Version · [alle](Versionen/v14/AENDERUNGEN_v14.md) |
+| v13 | 21.11.2026 | [Setup.exe](https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v13) | Leiste mit Fund-/Veröffentlichungszeit, 🔍 Prüfen und ✕; Aktien-Kasten mit TradingView; Hinweise sortierbar; „Geplant“ sortierbar · [alle](Versionen/v13/AENDERUNGEN_v13.md) |
 | v12 | 20.11.2026 | [Setup.exe](https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v12) | Eingeklappte Leiste wie Vault, pulsierende Ampel-Punkte, Assistent mit „Schritt überspringen“ · [alle](Versionen/v12/AENDERUNGEN_v12.md) |
 | v11 | 20.11.2026 | [Setup.exe](https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v11) | Einstellungsfenster 1:1 wie ABEM Vault, Einrichtungs-Assistent, ⓘ-Info-Kasten, Archiv, Set-Files, Englisch komplett · [alle](Versionen/v11/AENDERUNGEN_v11.md) |
 | v10 | 19.11.2026 | [Setup.exe](https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/tag/v10) | Englische Übersetzung, Zeitfilter, Leisten-Stile · [alle](Versionen/v10/AENDERUNGEN_v10.md) |
@@ -69,11 +70,11 @@ Alle Versionen bleiben erhalten. Die Setup-Dateien liegen unter **[Releases](htt
 | v2 | 18.11.2026 | – | Design Schwarz · Gold · Violett, Alarmtöne, Aktien-Infos · [alle](Versionen/v2/AENDERUNGEN_v2.md) |
 | v1 | 18.11.2026 | – | Erster Prototyp (SEC, Ad-hoc, Google News; Telegram, E-Mail, ntfy) · [alle](Versionen/v1/AENDERUNGEN_v1.md) |
 
-v1–v5 waren Vorstufen im Browser (Start über `Start.bat`); eine Setup.exe gibt es ab v6. Der Quellcode hier im Repository ist der Stand **v13**.
+v1–v5 waren Vorstufen im Browser (Start über `Start.bat`); eine Setup.exe gibt es ab v6. Der Quellcode hier im Repository ist der Stand **v14**.
 
 ## Benutzen
 
-1. Unter [Releases](https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/latest) die Datei `ARGOS-Tracker_v13_Setup.exe` herunterladen und doppelklicken.
+1. Unter [Releases](https://github.com/VrilyaSSLuxion/ARGOS-Tracker/releases/latest) die Datei `ARGOS-Tracker_v14_Setup.exe` herunterladen und doppelklicken.
 2. Windows warnt eventuell („Der Computer wurde durch Windows geschützt“), weil das Programm nicht signiert ist: **Weitere Informationen → Trotzdem ausführen**.
 3. Im Assistenten Ordner, Desktop-Symbol, Startmenü und Autostart wählen. Danach startet der Einrichtungs-Assistent im Programm.
 
