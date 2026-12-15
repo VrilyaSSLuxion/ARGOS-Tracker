@@ -109,11 +109,16 @@ html[lang=en] [data-en]{display:revert}
 <p class="note" data-de>Nur öffentliche Daten. Keine Anlageberatung. Einstellungen und Zugangsdaten bleiben auf deinem PC.</p>
 <p class="note" data-en>Public data only. Not investment advice. Settings and credentials stay on your PC.</p>
 
-<footer><a href="https://vrilyassluxion.github.io/">vrilyassluxion.github.io</a> · <span data-de>Gebaut mit Claude Code</span><span data-en>Built with Claude Code</span></footer>
+<footer><div id="vis" hidden style="margin-bottom:8px">👁 <b id="visN" style="color:var(--gold)"></b> <span data-de>Besuche seit 15.12.2026 (anonym gezählt, ohne Cookies)</span><span data-en>visits since 15 Dec 2026 (counted anonymously, no cookies)</span></div><a href="https://vrilyassluxion.github.io/">vrilyassluxion.github.io</a> · <span data-de>Gebaut mit Claude Code</span><span data-en>Built with Claude Code</span></footer>
 </div>
 <script>
 (function(){var b=document.getElementById("lg");function set(l){document.documentElement.lang=l;b.textContent=l==="de"?"EN":"DE";try{localStorage.setItem("argos_lang",l)}catch(e){}}
 var s=null;try{s=localStorage.getItem("argos_lang")}catch(e){}set(s||((navigator.language||"de").slice(0,2)==="de"?"de":"en"));b.onclick=function(){set(document.documentElement.lang==="de"?"en":"de")}})();
+</script>
+<script src="zaehler.js" data-seite="argos-info"></script>
+<script>
+fetch("live/status.json?t="+Date.now()).then(function(r){return r.json()}).then(function(s){var n=(s.visitors||{})["argos-info"];
+if(n){document.getElementById("visN").textContent=Number(n).toLocaleString("de-DE");document.getElementById("vis").hidden=false}}).catch(function(){});
 </script>
 </body>
 </html>

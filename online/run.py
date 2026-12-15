@@ -14,6 +14,7 @@ import datetime as dt
 import json
 import os
 import sys
+import urllib.request
 
 DATA, OUT = (os.path.abspath(p) for p in sys.argv[1:3])
 os.makedirs(DATA, exist_ok=True)
@@ -89,11 +90,42 @@ def export(cfg):
     status = {"version": main.VERSION, "checked_utc": now.isoformat(timespec="seconds"),
               "result": main.STATUS["last_result"], "sources": srcs,
               "watchlist": [{"name": e["name"], "keywords": e.get("keywords", [])} for e in cfg["entities"] if e.get("active")],
-              "telegram": cfg["settings"]["telegram_enabled"], "ntfy": cfg["settings"]["ntfy_enabled"]}
+              "telegram": cfg["settings"]["telegram_enabled"], "ntfy": cfg["settings"]["ntfy_enabled"], "visitors": visitors()}
     for name, data in (("hinweise.json", hits), ("status.json", status)):
         with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     return len(hits)
+
+
+def visitors():
+    """Eigener Besucherzähler ohne fremden Anbieter: Jede Seite lädt beim Besuch eine 1x1-Pixel-Datei
+    aus dem Release „zaehler“, GitHub zählt die Abrufe. Der Gesamtstand liegt zusätzlich im Datenordner.
+    So bleibt er erhalten, auch wenn GitHubs Zahl einmal zurückgesetzt wird."""
+    path = os.path.join(DATA, "besucher.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            v = json.load(f)
+    except (OSError, ValueError):
+        v = {"total": {}, "raw": {}}
+    repo = env("GITHUB_REPOSITORY")
+    if repo:
+        try:
+            req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/tags/zaehler",
+                                         headers={"Accept": "application/vnd.github+json", "User-Agent": "ARGOS-Online"})
+            if env("GH_TOKEN"):
+                req.add_header("Authorization", "Bearer " + env("GH_TOKEN"))
+            with urllib.request.urlopen(req, timeout=20) as r:
+                assets = json.load(r)["assets"]
+            for a in assets:
+                name, now = a["name"].rsplit(".", 1)[0], int(a["download_count"])
+                old = v["raw"].get(name, 0)
+                v["total"][name] = v["total"].get(name, 0) + (now - old if now >= old else now)
+                v["raw"][name] = now
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(v, f, ensure_ascii=False)
+        except Exception as e:  # noqa: BLE001 - der Zähler darf die Prüfung nie stören
+            print("Besucherzähler nicht erreichbar:", type(e).__name__)
+    return v["total"]
 
 
 if __name__ == "__main__":

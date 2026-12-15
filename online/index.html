@@ -34,6 +34,13 @@ button,.btn,select{font:inherit}
 .pill.bad{background:rgba(255,92,108,.14);color:var(--bad)}
 @keyframes p{50%{opacity:.35}}
 .st-res{font-size:1.15em;font-weight:700}
+.clocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.clk{background:rgba(9,9,12,.55);border:1px solid var(--line-gold);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column}
+.cl-l{color:var(--muted);font-size:.82em}
+.cl-v{font-family:Consolas,"SF Mono",monospace;font-size:1.6em;font-weight:700;color:var(--gold-2);line-height:1.25}
+.cl-v.sm{font-family:inherit;font-size:1.05em;padding:4px 0}
+.cl-v.late{color:var(--warn)}
+.cl-s{color:var(--muted);font-size:.8em}
 .st-meta{color:var(--muted);font-size:.9em;margin-top:6px}
 details.src{margin-top:8px;color:var(--muted);font-size:.88em}
 details.src summary{cursor:pointer;color:var(--gold-2)}
@@ -62,6 +69,7 @@ select{padding:6px 9px;border-radius:7px;border:1px solid var(--line);background
 .empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
 .more{display:block;margin:16px auto}
 .note{margin-top:26px;padding:12px 14px;border-left:3px solid var(--violet);background:var(--violet-soft);border-radius:8px;color:var(--muted);font-size:.9em}
+.vis{margin-bottom:8px}.vis b{color:var(--gold-2);font-family:Consolas,monospace;font-size:1.25em}
 footer{margin-top:26px;color:var(--muted);font-size:.85em;text-align:center}
 @media (max-width:600px){.srow span:first-child{min-width:100%}.hdr-r{margin-left:0}}
 </style>
@@ -81,6 +89,11 @@ footer{margin-top:26px;color:var(--muted);font-size:.85em;text-align:center}
 
 <section class="status">
   <div class="st-top"><span class="pill" id="pill"><i></i><span id="pillTxt">…</span></span><span class="st-res" id="res">…</span></div>
+  <div class="clocks">
+    <div class="clk"><span class="cl-l" id="clLast">🕒 Letzter Check</span><span class="cl-v" id="clLastV">–</span><span class="cl-s" id="clLastS"></span></div>
+    <div class="clk"><span class="cl-l" id="clNext">⏳ Nächster Check in</span><span class="cl-v" id="clNextV">–</span><span class="cl-s" id="clNextS"></span></div>
+    <div class="clk"><span class="cl-l" id="clSrc">📡 Daten von</span><span class="cl-v sm" id="clSrcV">–</span><span class="cl-s" id="clSrcS"></span></div>
+  </div>
   <div class="st-meta" id="meta"></div>
   <details class="src"><summary id="srcSum"></summary><ul id="srcList"></ul></details>
 </section>
@@ -96,20 +109,25 @@ footer{margin-top:26px;color:var(--muted);font-size:.85em;text-align:center}
 <button class="btn more" id="more" type="button" hidden data-t="more">Mehr anzeigen</button>
 
 <div class="note" data-t="note">„Neu“ = nach dem Start der Online-Version gefunden (dafür gibt es Alarm). „Schon bekannt“ = war beim ersten Abruf schon da. Die Seite lädt jede Minute neu; mit „Ton an“ klingelt es bei neuen Hinweisen, solange die Seite offen ist. Nur öffentliche Daten – keine Anlageberatung.</div>
-<footer><a href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker">GitHub</a> · <a href="https://vrilyassluxion.github.io/">vrilyassluxion.github.io</a></footer>
+<footer><div class="vis" id="vis" hidden></div><a href="https://github.com/VrilyaSSLuxion/ARGOS-Tracker">GitHub</a> · <a href="https://vrilyassluxion.github.io/">vrilyassluxion.github.io</a></footer>
 </div>
 
+<script src="../zaehler.js" data-seite="argos-live"></script>
 <script>
 "use strict";
 const T={de:{},en:{sub:"Online · runs around the clock on GitHub",soundOff:"Sound off",soundOn:"Sound on",info:"Info & download",hits:"Hits",range:"Period",onlyNew:"new only",more:"Show more",
   note:"“New” = found after the online version started (these trigger alerts). “Already known” = was there at the first check. The page reloads every minute; with “Sound on” it rings for new hits while the page is open. Public data only – not investment advice."}};
-const L={de:{run:"Läuft online",late:"Verzögert",stop:"Gestoppt",last:"Letzte Prüfung",ago:"vor",min:"Min.",h:"Std.",next:"nächste in etwa 5 Min. (GitHub startet manchmal etwas später)",
+const L={de:{run:"Läuft online",late:"Verzögert",stop:"Gestoppt",last:"Letzte Prüfung",ago:"vor",min:"Min.",h:"Std.",next:"nächste in etwa 5 Min. (GitHub startet manchmal etwas später)",cLast:"🕒 Letzter Check",cNext:"⏳ Nächster Check in",cSrc:"📡 Daten von",clock:"Uhr",
+  srcV:"GitHub-Server (online)",srcS:"nicht von deinem PC – läuft auch, wenn er aus ist",soon:"jeden Moment",lateS:m=>`seit ${m<90?m+" Min.":Math.round(m/60)+" Std."} überfällig – GitHub startet unregelmäßig`,planS:"geplant alle 5 Min. (Schätzung)",open:"offen",
+  vis:n=>`👁 <b>${n}</b> Besuche seit 15.12.2026 <span>(anonym gezählt, ohne Cookies)</span>`,
   srcs:(a,b)=>`Quellen: ${a} von ${b} in Ordnung`,watch:"Watchlist",neu:"Neu",alt:"Schon bekannt",found:"gefunden",pub:"veröffentlicht",kw:"Stichwort",
   share:"Aktie",ticker:"Kürzel (Ticker)",isin:"ISIN / WKN",ex:"Börsen",buy:"Wo kaufen",buyT:"bei deiner Bank oder einem Neobroker (z. B. Trade Republic, Scalable Capital, comdirect): nach ISIN oder Namen suchen.",
   tv:"📈 Chart auf TradingView",fin:"💶 Kurs in Euro (finanzen.net)",orig:"📄 Originalmeldung lesen",gn:"🔍 Genau prüfen (Google News)",
   none:"Keine Hinweise in diesem Zeitraum.",err:"Daten konnten nicht geladen werden – bitte später neu laden.",follow:"Folgeartikel",newTitle:"neue Hinweise",
   opts:{"1":"24 Std.","3":"3 Tage","7":"7 Tage","30":"30 Tage","0":"alle"},bases:{pub:"nach Veröffentlichung",found:"nach Fundzeit"}},
- en:{run:"Running online",late:"Delayed",stop:"Stopped",last:"Last check",ago:"",min:"min ago",h:"h ago",next:"next in about 5 min (GitHub sometimes starts a bit later)",
+ en:{run:"Running online",late:"Delayed",stop:"Stopped",last:"Last check",ago:"",min:"min ago",h:"h ago",next:"next in about 5 min (GitHub sometimes starts a bit later)",cLast:"🕒 Last check",cNext:"⏳ Next check in",cSrc:"📡 Data from",clock:"",
+  srcV:"GitHub server (online)",srcS:"not from your PC – runs even when it is off",soon:"any moment",lateS:m=>`overdue for ${m<90?m+" min":Math.round(m/60)+" h"} – GitHub starts irregularly`,planS:"planned every 5 min (estimate)",open:"unknown",
+  vis:n=>`👁 <b>${n}</b> visits since 15 Dec 2026 <span>(counted anonymously, no cookies)</span>`,
   srcs:(a,b)=>`Sources: ${a} of ${b} OK`,watch:"Watchlist",neu:"New",alt:"Already known",found:"found",pub:"published",kw:"keyword",
   share:"Share",ticker:"Ticker",isin:"ISIN / WKN",ex:"Exchanges",buy:"Where to buy",buyT:"at your bank or a neobroker (e.g. Trade Republic, Scalable Capital): search for the ISIN or name.",
   tv:"📈 Chart on TradingView",fin:"💶 Price in euro (finanzen.net)",orig:"📄 Read original notice",gn:"🔍 Check closely (Google News)",
@@ -137,9 +155,18 @@ function renderStatus(){const l=L[lang];if(!STATUS){return}
   const pill=$("#pill");pill.className="pill"+(mins>60?" bad":mins>20?" warn":"");$("#pillTxt").textContent=mins>60?l.stop:mins>20?l.late:l.run;
   $("#res").textContent=STATUS.result||"";
   const ago=mins<90?(lang==="de"?`vor ${mins} Min.`:`${mins} min ago`):(lang==="de"?`vor ${Math.round(mins/60)} Std.`:`${Math.round(mins/60)} h ago`);
-  $("#meta").textContent=`${l.last}: ${fmt(t)} (${ago}) · ${l.next} · ${l.watch}: ${(STATUS.watchlist||[]).map(w=>w.name).join(", ")}`;
+  $("#meta").textContent=`${l.watch}: ${(STATUS.watchlist||[]).map(w=>w.name).join(", ")}`;
+  $("#clLast").textContent=l.cLast;$("#clNext").textContent=l.cNext;$("#clSrc").textContent=l.cSrc;
+  $("#clLastV").textContent=t?new Date(t).toLocaleTimeString(lang==="de"?"de-DE":"en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+(l.clock?" "+l.clock:""):"–";
+  $("#clLastS").textContent=t?`${new Date(t).toLocaleDateString(lang==="de"?"de-DE":"en-GB")} · ${ago}`:"";
+  $("#clSrcV").textContent=l.srcV;$("#clSrcS").textContent=l.srcS;tick();
+  const n=(STATUS.visitors||{})["argos-live"];$("#vis").hidden=!n;if(n)$("#vis").innerHTML=l.vis(Number(n).toLocaleString(lang==="de"?"de-DE":"en-GB"))
   const src=STATUS.sources||[],ok=src.filter(s=>s.ok).length;$("#srcSum").textContent=l.srcs(ok,src.length);
   $("#srcList").innerHTML=src.map(s=>`<li><span class="${s.ok?"ok":"bad"}">●</span> ${esc(s.label)} – ${esc(s.msg)}</li>`).join("")}
+function tick(){if(!STATUS)return;const l=L[lang],t=pd(STATUS.checked_utc);if(!t)return;
+  const left=Math.round((t+5*60e3-Date.now())/1e3),v=$("#clNextV");
+  if(left>0){v.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");v.className="cl-v";$("#clNextS").textContent=l.planS}
+  else{const late=Math.floor(-left/60);v.textContent=late>=10?l.open:l.soon;v.className="cl-v sm late";$("#clNextS").textContent=late>=1?l.lateS(late):l.planS}}
 function card(h){const l=L[lang],x=h.extra||{},neu=!h.baseline,pub=pd(h.published);
   let box="";if(x.company||x.ticker||x.isin){const tv=tvLink(x);
     box=`<div class="sbox">${x.company?`<div class="srow"><span>${l.share}</span><b>${esc(x.company)}</b></div>`:""}
@@ -170,7 +197,7 @@ $("#more").onclick=()=>{shown+=40;render()};
 ["#age","#base","#onlyNew"].forEach(s=>$(s).onchange=()=>{shown=40;render()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)document.title="ARGOS-Tracker Online"});
 if(store.get("argos_big")==="1")document.body.classList.add("big");
-soundOn=store.get("argos_sound")==="1";applyLang();load();setInterval(load,60000);setInterval(renderStatus,30000);
+soundOn=store.get("argos_sound")==="1";applyLang();load();setInterval(load,60000);setInterval(renderStatus,30000);setInterval(tick,1000);
 </script>
 </body>
 </html>

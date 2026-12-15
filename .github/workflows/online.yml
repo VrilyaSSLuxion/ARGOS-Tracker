@@ -5,7 +5,8 @@ name: ARGOS Online
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    # krumme Minuten: zur vollen Stunde und bei :05/:10 ist GitHub überlastet und lässt Läufe aus
+    - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -43,6 +44,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NTFY_SERVER: ${{ secrets.NTFY_SERVER }}
+          GH_TOKEN: ${{ github.token }}   # nur zum Lesen des Besucherzählers
         run: python3 online/run.py state site/live
 
       - name: Stand speichern

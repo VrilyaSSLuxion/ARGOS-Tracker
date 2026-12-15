@@ -111,6 +111,18 @@
     },
     {
       "bereich": "Später",
+      "funktion": "Besucher-Statistik mit Ländern (GoatCounter)",
+      "beschreibung": "Genauere Statistik für alle Webseiten: Besucher je Seite, Land, Handy oder PC. Kostenlos und ohne Cookies, braucht aber ein Konto auf goatcounter.com, das der Nutzer selbst anlegt. Bis dahin zählt der eigene Zähler (nur die Anzahl, ohne Länder).",
+      "status": "Später",
+      "idee_von": "Nutzer",
+      "bereich_en": "Later",
+      "status_en": "Later",
+      "idee_von_en": "User",
+      "funktion_en": "Visitor statistics with countries (GoatCounter)",
+      "beschreibung_en": "More detailed statistics for all web pages: visitors per page, country, phone or PC. Free and without cookies, but needs an account at goatcounter.com that the user creates. Until then the own counter is used (number only, no countries)."
+    },
+    {
+      "bereich": "Später",
       "funktion": "Private Variante (nur Telegram, alle 30 Min.)",
       "beschreibung": "Alles privat: keine öffentliche Seite, Hinweise nur per Telegram. NACHTEIL: Bei privaten Repositories gibt GitHub nur 2.000 freie Minuten im Monat, daher nur alle 30 Min. statt alle 5 Min. Eine private Webseite ginge kostenlos über Cloudflare Pages mit Anmeldung.",
       "status": "Später",
@@ -208,14 +220,14 @@
     {
       "bereich": "Als Nächstes",
       "funktion": "Telegram für den Vater einrichten",
-      "beschreibung": "Telegram auf dem iPhone installieren, gemeinsame Gruppe mit dem Bot, große Schrift. Kurze bebilderte Anleitung für ihn.",
+      "beschreibung": "Telegram auf dem iPhone installieren, gemeinsame Gruppe mit dem Bot, große Schrift. Kurze bebilderte Anleitung für ihn. Danach auch für die Online-Version: Bot-Token und Chat-ID als verschlüsselte GitHub-Secrets (TELEGRAM_TOKEN, TELEGRAM_CHAT_ID) eintragen – dann kommen Alarme aufs Handy, auch wenn die Seite zu ist und der PC aus ist. Wartet, bis der Nutzer ein Telegram-Konto hat (Stand 14.12.2026).",
       "status": "Als Nächstes",
       "idee_von": "Nutzer",
       "bereich_en": "Next",
       "status_en": "Next",
       "idee_von_en": "User",
       "funktion_en": "Set up Telegram for the father",
-      "beschreibung_en": "Install Telegram on the iPhone, shared group with the bot, large font. Short illustrated guide for him."
+      "beschreibung_en": "Install Telegram on the iPhone, shared group with the bot, large font. Short illustrated guide for him. Then also for the online version: store bot token and chat ID as encrypted GitHub secrets (TELEGRAM_TOKEN, TELEGRAM_CHAT_ID) – alerts then reach the phone even when the page is closed and the PC is off. Waiting until the user has a Telegram account (as of 14 Dec 2026)."
     },
     {
       "bereich": "Als Nächstes",
