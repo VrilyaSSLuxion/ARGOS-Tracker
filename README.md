@@ -29,7 +29,7 @@ Am 10.11.2026 um 19:51 meldete **Singulus Technologies** per Ad-hoc-Mitteilung e
 
 ## Online-Version (läuft rund um die Uhr)
 
-**https://vrilyassluxion.github.io/ARGOS-Tracker/live/** – im Browser am PC, Handy, Mac oder iPhone, auch wenn der PC aus ist. GitHub prüft dieselben Quellen etwa alle 5 Minuten (`.github/workflows/online.yml`, Prüf-Code `online/run.py` = derselbe wie im Programm). Mit „Ton an“ klingelt es bei neuen Hinweisen, solange die Seite offen ist; „A+“ macht die Schrift größer. Zugangsdaten (SEC-Kontakt, später Telegram/ntfy) liegen nur verschlüsselt als GitHub-Secrets.
+**https://vrilyassluxion.github.io/ARGOS-Tracker/live/** – im Browser am PC, Handy, Mac oder iPhone, auch wenn der PC aus ist. GitHub prüft dieselben Quellen. Geplant ist alle 5 Minuten, GitHub lässt geplante Läufe aber oft aus. Darum stößt zusätzlich der PC die Prüfung alle 5 Minuten an, solange er an ist (`online/pc/Online-Anstoss-einschalten.bat`, aus: `…-ausschalten.bat`). Ist der PC aus, prüft GitHub nur unregelmäßig (`.github/workflows/online.yml`, Prüf-Code `online/run.py` = derselbe wie im Programm). Mit „Ton an“ klingelt es bei neuen Hinweisen, solange die Seite offen ist; „A+“ macht die Schrift größer. Zugangsdaten (SEC-Kontakt, später Telegram/ntfy) liegen nur verschlüsselt als GitHub-Secrets.
 
 | Online am PC | Online am Handy |
 |---|---|
