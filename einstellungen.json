@@ -1,0 +1,278 @@
+{
+  "settings": {
+    "app_name": "ARGOS-Tracker",
+    "interval_minutes": 5,
+    "theme": "gold_violett",
+    "logo_animated": true,
+    "max_age_days": 3,
+    "info_mode": "alle",
+    "setup_done": true,
+    "story_filter": true,
+    "story_days": 60,
+    "muted_stories": [],
+    "bar": {
+      "visible": true,
+      "layout": "kompakt-mitte",
+      "edge": "unten",
+      "height": "eigen",
+      "custom_height": 62,
+      "style": "vollrund",
+      "margin": 15,
+      "reserve": true,
+      "on_top": true,
+      "compact_width": 70,
+      "button_shape": "breit",
+      "button_font": 14,
+      "text_font": 14,
+      "button_style": "vault",
+      "separator_style": "vault",
+      "brand_style": "vault",
+      "collapse_mode": "mini",
+      "collapsed": false,
+      "transparency": 0,
+      "auto_hide": false,
+      "auto_hide_delay": 1,
+      "hide_fullscreen": true,
+      "show_version": false,
+      "pulse_status": true,
+      "pulse_sources": true,
+      "hit_hours": 0,
+      "order": "ueber",
+      "blocks": {
+        "brand": true,
+        "status": true,
+        "sources": true,
+        "hit": true,
+        "buttons": true
+      }
+    },
+    "sound_enabled": true,
+    "sound_default": "kasse",
+    "sound_volume": 80,
+    "sound_repeat": 1,
+    "telegram_silent": false,
+    "ntfy_priority": 4,
+    "paused": false,
+    "report_nothing_new": false,
+    "sec_contact": "",
+    "telegram_enabled": false,
+    "telegram_token": "",
+    "telegram_chat_id": "",
+    "email_enabled": false,
+    "smtp_host": "",
+    "smtp_port": 587,
+    "smtp_user": "",
+    "smtp_password": "",
+    "email_to": "",
+    "ntfy_enabled": false,
+    "ntfy_server": "https://ntfy.sh",
+    "ntfy_topic": "",
+    "x_bearer_token": "",
+    "links": {
+      "githubUser": "VrilyaSSLuxion",
+      "website": "https://vrilyassluxion.github.io",
+      "repoUrl": "",
+      "redditProfile": "https://www.reddit.com/user/VrilyaSS/",
+      "redditUrl": "https://www.reddit.com/r/BuildWithClaude/comments/1xyszce/i_accidentally_deleted_a_claude_chat_so_i_built/",
+      "redditUrl2": "",
+      "forumUrl": "",
+      "xProfile": "",
+      "xUrl": "",
+      "youtube1": "https://www.youtube.com/@VrilyaSS",
+      "youtube2": "https://www.youtube.com/@neuberlintourist",
+      "telegram": "",
+      "tradingview": "https://de.tradingview.com/u/VrilyaSS/"
+    },
+    "alarms": {
+      "paused": true
+    }
+  },
+  "entities": [
+    {
+      "id": "musk",
+      "name": "Elon Musk",
+      "active": true,
+      "sound": "fanfare",
+      "keywords": [
+        "SpaceX",
+        "Elon Musk",
+        "Tesla",
+        "Starlink",
+        "xAI",
+        "Neuralink",
+        "Boring Company"
+      ],
+      "sources": [
+        {
+          "id": "a39a4a20",
+          "type": "adhoc_de",
+          "label": "Deutsche Ad-hoc-Pflichtmitteilungen (nur mit Stichwort)",
+          "enabled": true
+        },
+        {
+          "id": "77ea8a3c",
+          "type": "sec_fulltext",
+          "label": "US-Pflichtmeldungen (8-K) aller Firmen, die SpaceX erwähnen",
+          "enabled": true,
+          "query": "\"SpaceX\"",
+          "forms": "8-K"
+        },
+        {
+          "id": "db9a2690",
+          "type": "sec_fulltext",
+          "label": "US-Pflichtmeldungen (8-K) aller Firmen, die Tesla erwähnen",
+          "enabled": false,
+          "query": "\"Tesla\" contract",
+          "forms": "8-K"
+        },
+        {
+          "id": "dbf47135",
+          "type": "press_us",
+          "label": "US-Pressemitteilungen (PR Newswire, nur mit Stichwort)",
+          "enabled": true
+        },
+        {
+          "id": "7bc1dfef",
+          "type": "sec_company",
+          "label": "SpaceX – eigene SEC-Meldungen",
+          "enabled": true,
+          "cik": "0001181412",
+          "ticker": "SPCX"
+        },
+        {
+          "id": "98416463",
+          "type": "sec_company",
+          "label": "Tesla – eigene SEC-Meldungen",
+          "enabled": true,
+          "cik": "0001318605",
+          "ticker": "TSLA"
+        },
+        {
+          "id": "fead522a",
+          "type": "sec_company",
+          "label": "Elon Musk persönlich – Insider-/Beteiligungsmeldungen",
+          "enabled": true,
+          "cik": "0001494730"
+        },
+        {
+          "id": "b3d7f6c4",
+          "type": "google_news",
+          "label": "Google News: SpaceX-Aufträge",
+          "enabled": true,
+          "query": "SpaceX Auftrag OR Großauftrag"
+        },
+        {
+          "id": "27f8affd",
+          "type": "google_news",
+          "label": "Google News (EN): SpaceX contract / order",
+          "enabled": true,
+          "query": "SpaceX \"contract\" OR \"order\" supplier"
+        },
+        {
+          "id": "625ce53e",
+          "type": "google_news",
+          "label": "Google News (EN): Tesla-Partnerschaften (Sunrun-Fall)",
+          "enabled": true,
+          "query": "Tesla partnership OR \"teams up with Tesla\" OR \"deal with Tesla\""
+        },
+        {
+          "id": "f55159de",
+          "type": "x_user",
+          "label": "X-Posts von @elonmusk (kostenpflichtige X-API nötig)",
+          "enabled": false,
+          "username": "elonmusk"
+        }
+      ]
+    },
+    {
+      "id": "buffett",
+      "name": "Warren Buffett",
+      "active": false,
+      "sound": "gong",
+      "keywords": [
+        "Berkshire Hathaway",
+        "Warren Buffett"
+      ],
+      "sources": [
+        {
+          "id": "61311be0",
+          "type": "sec_company",
+          "label": "Berkshire Hathaway – SEC-Meldungen (13F, 13D, Form 4)",
+          "enabled": true,
+          "cik": "0001067983",
+          "ticker": "BRK-B"
+        },
+        {
+          "id": "a3726d78",
+          "type": "adhoc_de",
+          "label": "Deutsche Ad-hoc-Pflichtmitteilungen (nur mit Stichwort)",
+          "enabled": true
+        },
+        {
+          "id": "09f6b4e6",
+          "type": "google_news",
+          "label": "Google News: Berkshire kauft",
+          "enabled": true,
+          "query": "Berkshire Hathaway Beteiligung OR stake"
+        }
+      ]
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "active": false,
+      "keywords": [
+        "Anthropic",
+        "Claude"
+      ],
+      "sources": [
+        {
+          "id": "46f867c3",
+          "type": "adhoc_de",
+          "label": "Deutsche Ad-hoc-Pflichtmitteilungen (nur mit Stichwort)",
+          "enabled": true
+        },
+        {
+          "id": "5633b3cb",
+          "type": "sec_fulltext",
+          "label": "US-Pflichtmeldungen (8-K), die Anthropic erwähnen",
+          "enabled": true,
+          "query": "\"Anthropic\"",
+          "forms": "8-K"
+        },
+        {
+          "id": "e2b02889",
+          "type": "google_news",
+          "label": "Google News: Anthropic Partnerschaft",
+          "enabled": true,
+          "query": "Anthropic Partnerschaft OR Auftrag OR Investition"
+        }
+      ]
+    },
+    {
+      "id": "google",
+      "name": "Google / Alphabet",
+      "active": false,
+      "keywords": [
+        "Google",
+        "Alphabet"
+      ],
+      "sources": [
+        {
+          "id": "a908c1e1",
+          "type": "sec_company",
+          "label": "Alphabet – SEC-Meldungen",
+          "enabled": true,
+          "cik": "0001652044",
+          "ticker": "GOOGL"
+        },
+        {
+          "id": "043c591e",
+          "type": "adhoc_de",
+          "label": "Deutsche Ad-hoc-Pflichtmitteilungen (nur mit Stichwort)",
+          "enabled": true
+        }
+      ]
+    }
+  ]
+}
